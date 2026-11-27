@@ -1,0 +1,258 @@
+version: "3.9"
+
+networks:
+  ghostprint_net:
+    driver: bridge
+    internal: false
+  tor_egress_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  neo4j_data:
+  postgres_data:
+  nats_jetstream_data:
+
+services:
+  neo4j:
+    image: neo4j:5.24-community
+    container_name: ghostprint-neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: "${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      NEO4J_PLUGINS: '["graph-data-science"]'
+      NEO4J_dbms_security_procedures_unrestricted: "gds.*"
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j_data:/data
+      - ./infra/neo4j/init.cypher:/var/lib/neo4j/import/init.cypher:ro
+    networks:
+      - ghostprint_net
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u ${NEO4J_USER:-neo4j} -p ${NEO4J_PASSWORD} 'RETURN 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ghostprint-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ghostprint
+      POSTGRES_USER: ghostprint
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - ghostprint_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghostprint -d ghostprint"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  nats:
+    image: nats:2.10-alpine
+    container_name: ghostprint-nats
+    restart: unless-stopped
+    command: ["-js", "-sd", "/data/jetstream", "-m", "8222"]
+    ports:
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+    volumes:
+      - nats_jetstream_data:/data/jetstream
+    networks:
+      - ghostprint_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8222/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  tor-proxy:
+    build:
+      context: ./infra/tor
+      dockerfile: Dockerfile
+    container_name: ghostprint-tor-proxy
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /var/lib/tor:rw,noexec,nosuid,size=64m
+    networks:
+      - ghostprint_net
+      - tor_egress_net
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9050 || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ghostprint-api
+    restart: unless-stopped
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    environment:
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      POSTGRES_DSN: "postgresql://ghostprint:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/ghostprint"
+      NATS_URL: "nats://nats:4222"
+      TOR_SOCKS_PROXY: "socks5h://tor-proxy:9050"
+      OPENCTI_URL: "${OPENCTI_URL:-}"
+      OPENCTI_TOKEN: "${OPENCTI_TOKEN:-}"
+      MISP_URL: "${MISP_URL:-}"
+      MISP_API_KEY: "${MISP_API_KEY:-}"
+      GHOSTPRINT_ED25519_PRIVATE_KEY: "${GHOSTPRINT_ED25519_PRIVATE_KEY:-}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - ghostprint_net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  worker-stylometry:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "stylometry.worker"]
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      POSTGRES_DSN: "postgresql://ghostprint:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/ghostprint"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    networks:
+      - ghostprint_net
+
+  worker-prnu:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "prnu.worker"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      POSTGRES_DSN: "postgresql://ghostprint:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/ghostprint"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    networks:
+      - ghostprint_net
+
+  worker-pdq-exif:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "pdq_exif.worker"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      POSTGRES_DSN: "postgresql://ghostprint:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/ghostprint"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    networks:
+      - ghostprint_net
+
+  worker-crypto:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "crypto.worker"]
+    depends_on:
+      nats:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      GRAPHSENSE_API_URL: "${GRAPHSENSE_API_URL:-}"
+      GRAPHSENSE_API_KEY: "${GRAPHSENSE_API_KEY:-}"
+    networks:
+      - ghostprint_net
+
+  worker-circadian:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "circadian.worker"]
+    depends_on:
+      nats:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    networks:
+      - ghostprint_net
+
+  worker-gnn:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+    command: ["python", "-m", "gnn.worker"]
+    depends_on:
+      nats:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    environment:
+      NATS_URL: "nats://nats:4222"
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "${NEO4J_USER:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    networks:
+      - ghostprint_net

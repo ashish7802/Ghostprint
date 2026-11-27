@@ -1,5 +1,5 @@
-import { sha256Hex } from '../forensics/stixExporter';
-import type { CustodyAuditRecord, ForensicCase } from '../forensics/types';
+import { sha256Hex } from '../src/forensics/stixExporter';
+import type { CustodyAuditRecord, ForensicCase } from '../src/forensics/types';
 
 function makeCustodyRecord(
   id: string,
@@ -158,7 +158,7 @@ const case3Audit: CustodyAuditRecord[] = [
   ),
 ];
 
-export const SEED_CASES: ForensicCase[] = [
+export const INITIAL_OFFLINE_ARCHIVE_CASES: ForensicCase[] = [
   {
     id: 'case-vespera-kestrel',
     code: 'GP-2026-041',

@@ -1,27 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
-import {
-  SYNTHETIC_PDQ_BLOCKLIST,
-  computePdqHash256,
-  evaluateRamSafetyGate,
-  generateSyntheticSensorFrame,
-} from '../forensics/prnuPdq';
-import { sha256Hex } from '../forensics/stixExporter';
-import type {
-  CustodyAuditRecord,
-  ForensicCase,
-  ForensicEdge,
-  ForensicNode,
-  NatsTopic,
-} from '../forensics/types';
+import { ArrowRight, CheckCircle2, FileSpreadsheet, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ingestArtifact, ingestCsvArchive } from '../api/client';
+import type { ForensicCase, NatsTopic } from '../forensics/types';
 
 interface IngestionGateViewProps {
   forensicCase: ForensicCase;
-  onArtifactProcessed: (payload: {
-    auditRecord: CustodyAuditRecord;
-    newNode?: ForensicNode;
-    newEdge?: ForensicEdge;
-  }) => void;
+  onCaseUpdated: (updated: ForensicCase) => void;
 }
 
 interface PipelineRunResult {
@@ -43,9 +27,14 @@ const DEFAULT_ENTITY_BY_TYPE: Record<'text' | 'media' | 'crypto' | 'opsec', stri
   opsec: 'PGP Subkey 7A19 B03C',
 };
 
+const SAMPLE_GWERN_CSV = `vendor,market,title,shipping_origin,pgp_fingerprint
+NordicCraft_Evo,Evolution,EU Priority Tracked Double Vacuum Mylar Listing,DE,4E90B11C772F
+Kestrel_EU,BetaBazaar,PostNL Tue/Thu 14:00 CET Tracked Catalog Snapshot,NL,9F4A2B11C88E
+SableVault,XSSMirror,Corporate VPN Access Listing (Passive Mirror),RU,3C1177A0D50E`;
+
 export function IngestionGateView({
   forensicCase,
-  onArtifactProcessed,
+  onCaseUpdated,
 }: IngestionGateViewProps) {
   const [sourceChannel, setSourceChannel] = useState('Public Telegram Channel (Telethon Collector)');
   const [artifactType, setArtifactType] = useState<'text' | 'media' | 'crypto' | 'opsec'>('media');
@@ -54,15 +43,24 @@ export function IngestionGateView({
     'Observed public storefront catalog photo (EXIF stripped) — evaluate 256-bit Meta PDQ hash in volatile RAM before sealing.'
   );
   const [simulateBlocklistHit, setSimulateBlocklistHit] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<PipelineRunResult | null>(null);
+
+  // Offline Legal CSV Batch Importer state
+  const [csvText, setCsvText] = useState('');
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [csvSummary, setCsvSummary] = useState<string | null>(null);
+  const [csvError, setCsvError] = useState<string | null>(null);
 
   useEffect(() => {
     setLastRun(null);
     setValidationError(null);
+    setCsvSummary(null);
+    setCsvError(null);
   }, [forensicCase.id]);
 
-  const handleIngest = (e: React.FormEvent) => {
+  const handleIngest = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedPayload = payloadText.trim();
     const trimmedLabel = entityLabel.trim();
@@ -72,135 +70,64 @@ export function IngestionGateView({
       return;
     }
     setValidationError(null);
+    setSubmitting(true);
 
-    const utcTimestamp = new Date().toISOString();
-    const natsTopic: NatsTopic =
-      artifactType === 'media'
-        ? 'artifact.media'
-        : artifactType === 'crypto'
-          ? 'artifact.crypto'
-          : artifactType === 'opsec'
-            ? 'artifact.opsec'
-            : 'artifact.text';
+    try {
+      const result = await ingestArtifact({
+        caseId: forensicCase.id,
+        sourceChannel,
+        artifactType,
+        entityLabel: trimmedLabel,
+        payloadText: trimmedPayload,
+        simulateBlocklistHit,
+      });
 
-    const rawCanonicalPayload = `case=${forensicCase.code};type=${artifactType};label=${trimmedLabel};payload=${trimmedPayload}`;
-    const sha256 = sha256Hex(`${utcTimestamp}|${sourceChannel}|${rawCanonicalPayload}`);
+      onCaseUpdated(result.forensicCase);
 
-    let pdqHash: string | undefined;
-    let disposition: 'PASSED_SEALED' | 'DROPPED_IN_RAM' = 'PASSED_SEALED';
-    let bytesWrittenToDisk = rawCanonicalPayload.length;
-    let stage2Reason =
-      'Text/structured OSINT artifact sealed with UTC timestamp and SHA-256 digest into append-only PostgreSQL audit log.';
-
-    if (artifactType === 'media') {
-      if (simulateBlocklistHit) {
-        pdqHash = SYNTHETIC_PDQ_BLOCKLIST[0];
-      } else {
-        const seed = parseInt(sha256.slice(0, 8), 16) % 100000;
-        const syntheticFrame = generateSyntheticSensorFrame(seed, 3, 64);
-        pdqHash = computePdqHash256(syntheticFrame, 64);
-      }
-
-      const gate = evaluateRamSafetyGate(pdqHash);
-      disposition = gate.disposition;
-      stage2Reason = gate.reason;
-      bytesWrittenToDisk = gate.disposition === 'DROPPED_IN_RAM' ? 0 : rawCanonicalPayload.length;
+      setLastRun({
+        stage1Source: sourceChannel,
+        stage2Disposition: result.auditRecord.disposition,
+        stage2BytesToDisk: result.auditRecord.bytesWrittenToDisk,
+        stage2Reason: result.stage2Reason,
+        sha256: result.auditRecord.sha256Digest,
+        pdqHash: result.auditRecord.pdqHash256,
+        natsTopic: result.auditRecord.natsTopic,
+        utcTimestamp: result.auditRecord.utcTimestamp,
+        linkedSummary:
+          result.auditRecord.disposition === 'DROPPED_IN_RAM'
+            ? 'Halted at Server Stage 2 RAM Safety Firewall. Buffer scrubbed to 0x00 in volatile memory; 0 bytes written to disk and never linked to graph.'
+            : `Persisted to append-only SQL ledger (${result.auditRecord.id}), indexed node (${result.newNode?.label ?? trimmedLabel}), and routed under ${result.auditRecord.natsTopic}.`,
+      });
+    } catch (err) {
+      setValidationError(
+        err instanceof Error ? err.message : 'Backend ingestion failed (HTTP 503).'
+      );
+    } finally {
+      setSubmitting(false);
     }
+  };
 
-    const auditId = `AUD-${forensicCase.code.slice(-3)}-${String(forensicCase.auditLog.length + 1).padStart(2, '0')}`;
-    const targetPrimaryNode = forensicCase.nodes[0];
-
-    let newNode: ForensicNode | undefined;
-    let newEdge: ForensicEdge | undefined;
-
-    if (disposition === 'PASSED_SEALED' && targetPrimaryNode) {
-      const nodeId = `n-ingested-${Date.now()}`;
-      const nodeType =
-        artifactType === 'crypto'
-          ? 'Wallet'
-          : artifactType === 'media'
-            ? 'DeviceSensor'
-            : artifactType === 'opsec'
-              ? 'PGPKey'
-              : 'LogisticsHub';
-
-      newNode = {
-        id: nodeId,
-        label: trimmedLabel,
-        type: nodeType,
-        platform: sourceChannel,
-        firstSeenUtc: utcTimestamp,
-        lastSeenUtc: utcTimestamp,
-        sourceSha256: sha256,
-        metadata: {
-          'NATS Topic': natsTopic,
-          'Ingestion Stage': 'Stage 1 -> Stage 4 Verified',
-        },
-      };
-
-      const signal =
-        artifactType === 'crypto'
-          ? 'crypto'
-          : artifactType === 'media'
-            ? 'prnu'
-            : artifactType === 'opsec'
-              ? 'opsec'
-              : 'logistics';
-
-      newEdge = {
-        id: `e-ingested-${Date.now()}`,
-        source: targetPrimaryNode.id,
-        target: nodeId,
-        relation:
-          artifactType === 'crypto'
-            ? 'INGESTED_WALLET_LINK'
-            : artifactType === 'media'
-              ? 'RAM_PRNU_VERIFIED'
-              : artifactType === 'opsec'
-                ? 'OPSEC_PIVOT_LINK'
-                : 'LOGISTICS_CORROBORATION',
-        signal,
-        subScore: 0.84,
-        sourceSha256: sha256,
-        utcTimestamp,
-        explanation: `Live passive artifact cleared RAM safety gate and published to ${natsTopic}.`,
-      };
+  const handleImportCsv = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!csvText.trim()) {
+      setCsvError('Paste CSV rows or load the Gwern/munhouiani legal archive sample first.');
+      return;
     }
-
-    const auditRecord: CustodyAuditRecord = {
-      id: auditId,
-      utcTimestamp,
-      sourceChannel,
-      artifactType,
-      natsTopic,
-      summary:
-        disposition === 'DROPPED_IN_RAM'
-          ? `Blocked media test (${trimmedLabel}) dropped in volatile RAM — 0 bytes written`
-          : `${trimmedLabel}: ${trimmedPayload.slice(0, 92)}`,
-      sha256Digest: sha256,
-      pdqHash256: pdqHash,
-      disposition,
-      bytesWrittenToDisk,
-      linkedEntityId: newNode?.id,
-      rawCanonicalPayload,
-    };
-
-    onArtifactProcessed({ auditRecord, newNode, newEdge });
-
-    setLastRun({
-      stage1Source: sourceChannel,
-      stage2Disposition: disposition,
-      stage2BytesToDisk: bytesWrittenToDisk,
-      stage2Reason,
-      sha256,
-      pdqHash,
-      natsTopic,
-      utcTimestamp,
-      linkedSummary:
-        disposition === 'DROPPED_IN_RAM'
-          ? 'Halted at Stage 2 RAM Safety Firewall. Never published to NATS JetStream or persisted to Neo4j/PostgreSQL media storage.'
-          : `Published to NATS topic ${natsTopic}, indexed into Neo4j (${newNode?.label}), and recorded in append-only Chain of Custody (${auditId}).`,
-    });
+    setCsvBusy(true);
+    setCsvError(null);
+    setCsvSummary(null);
+    try {
+      const res = await ingestCsvArchive(forensicCase.id, csvText);
+      onCaseUpdated(res.forensicCase);
+      setCsvSummary(
+        `Sealed ${res.ingestedCount} offline legal archive rows with FIPS 180-4 SHA-256 digests directly into the append-only SQL audit ledger.`
+      );
+      setCsvText('');
+    } catch (err) {
+      setCsvError(err instanceof Error ? err.message : 'Offline CSV archive import failed.');
+    } finally {
+      setCsvBusy(false);
+    }
   };
 
   const droppedCount = forensicCase.auditLog.filter((a) => a.disposition === 'DROPPED_IN_RAM').length;
@@ -211,10 +138,10 @@ export function IngestionGateView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 pb-4">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900">
-            Stage 1–3 Passive Ingestion & RAM-Only PDQ Safety Firewall
+            Stage 1–3 Server-Side Ingestion & RAM-Only PDQ Safety Firewall
           </h2>
           <p className="text-xs text-slate-500">
-            Ingest strictly public OSINT artifacts through isolated non-root collectors and volatile RAM Meta PDQ hash verification
+            Live POST /api/v1/ingest gateway enforcing volatile RAM Meta PDQ blocklist filtering (0B disk write on hit) and append-only SQL sealing
           </p>
         </div>
         <div className="flex items-center gap-5 text-xs">
@@ -232,12 +159,12 @@ export function IngestionGateView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Intake Form */}
         <form
-          onSubmit={handleIngest}
+          onSubmit={(e) => void handleIngest(e)}
           className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 lg:col-span-7"
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-sm font-semibold text-slate-900">
-              Submit Passive Public Artifact to Pipeline
+              Submit Passive Public Artifact to Live Gateway
             </h3>
             <div className="flex items-center gap-2">
               <button
@@ -322,7 +249,7 @@ export function IngestionGateView({
 
           <div>
             <label htmlFor="ingest-entity" className="block text-xs font-medium text-slate-600 mb-1">
-              Extracted Entity Label (for Neo4j Identity Graph)
+              Extracted Entity Label (Persisted to Graph Store)
             </label>
             <input
               id="ingest-entity"
@@ -356,9 +283,9 @@ export function IngestionGateView({
               />
               <span>
                 <strong className="font-semibold text-slate-900">
-                  Simulate Meta PDQ Blocklist Match (Synthetic Hash Test)
+                  Test Server Meta PDQ Blocklist Match (Synthetic Hash Vector)
                 </strong>{' '}
-                — Tests Stage 2 volatile RAM safety firewall dropping prohibited media with 0 bytes persisted to disk.
+                — Verifies server-side volatile RAM buffer scrubbing and 0-byte disk persistence.
               </span>
             </label>
           )}
@@ -375,9 +302,10 @@ export function IngestionGateView({
             </span>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 whitespace-nowrap"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60 whitespace-nowrap"
             >
-              <span>Run Through Safety Gate</span>
+              <span>{submitting ? 'Executing Server Gate...' : 'Run Through Safety Gate'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -386,14 +314,14 @@ export function IngestionGateView({
         {/* Live Stage-by-Stage Execution Readout */}
         <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 lg:col-span-5">
           <h3 className="font-display text-sm font-semibold text-slate-900">
-            Pipeline Verification Trace
+            Server Pipeline Verification Trace
           </h3>
 
           {!lastRun ? (
             <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-2">
               <p className="text-sm font-medium text-slate-800">No artifact submitted in this session</p>
               <p className="text-xs text-slate-500">
-                Use &ldquo;Load RAM Drop Test&rdquo; to verify zero-disk-write PDQ rejection, or submit a clean public artifact to watch it seal with SHA-256 and update the Identity Graph.
+                Use &ldquo;Load RAM Drop Test&rdquo; to verify zero-disk-write PDQ rejection on the server, or submit a clean public artifact to persist it to the append-only database ledger.
               </p>
             </div>
           ) : (
@@ -435,7 +363,7 @@ export function IngestionGateView({
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-slate-900">Stage 2 · SHA-256 & UTC Seal</p>
+                    <p className="font-semibold text-slate-900">Stage 2 · Server SHA-256 & UTC Seal</p>
                     <p className="font-mono text-[11px] text-slate-600 tabular-nums">
                       UTC: {lastRun.utcTimestamp}
                     </p>
@@ -459,7 +387,7 @@ export function IngestionGateView({
                   />
                   <div>
                     <p className="font-semibold text-slate-900">
-                      Stage 3–4 · NATS JetStream ({lastRun.natsTopic}) & Dual Storage
+                      Stage 3–4 · Subject ({lastRun.natsTopic}) & Persistent SQL Ledger
                     </p>
                     <p className="text-slate-600 leading-relaxed">{lastRun.linkedSummary}</p>
                   </div>
@@ -469,6 +397,58 @@ export function IngestionGateView({
           )}
         </section>
       </div>
+
+      {/* Offline Legal Archive CSV Batch Importer (Gate 2) */}
+      <form
+        onSubmit={(e) => void handleImportCsv(e)}
+        className="rounded-lg border border-slate-200 bg-white p-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-sm font-semibold text-slate-900">
+              Offline Legal Archive CSV Batch Importer (POST /api/v1/ingest/csv)
+            </h3>
+            <p className="text-xs text-slate-500">
+              Import Gwern (2013–2015) or munhouiani/Drug-Listings-Dataset CSV rows and seal every row into the append-only SQL ledger
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCsvText(SAMPLE_GWERN_CSV)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            <span>Load Legal Archive CSV Sample</span>
+          </button>
+        </div>
+
+        <textarea
+          rows={4}
+          value={csvText}
+          onChange={(e) => setCsvText(e.target.value)}
+          placeholder="vendor,market,title,shipping_origin,pgp_fingerprint"
+          className="w-full rounded-md border border-slate-300 p-3 font-mono text-xs text-slate-900"
+        />
+
+        {csvError && (
+          <p role="alert" className="text-xs font-medium text-red-700">
+            {csvError}
+          </p>
+        )}
+        {csvSummary && (
+          <p className="text-xs font-medium text-teal-800">{csvSummary}</p>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={csvBusy}
+            className="rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {csvBusy ? 'Sealing CSV Batch...' : 'Seal Offline CSV Batch into Ledger'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

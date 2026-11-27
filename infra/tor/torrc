@@ -1,0 +1,8 @@
+SocksPort 0.0.0.0:9050
+DataDirectory /var/lib/tor
+RunAsDaemon 0
+Log notice stdout
+ClientOnly 1
+ExitRelay 0
+AvoidDiskWrites 1
+SafeLogging 1

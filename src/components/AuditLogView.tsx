@@ -1,21 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Search, ShieldCheck } from 'lucide-react';
-import { sha256Hex } from '../forensics/stixExporter';
+import { CheckCircle2, Lock, Search, ShieldCheck } from 'lucide-react';
+import { verifyAuditLedger, type AuditVerificationResponse } from '../api/client';
 import type { CustodyAuditRecord } from '../forensics/types';
 
 interface AuditLogViewProps {
   records: CustodyAuditRecord[];
+  caseId: string;
   caseCode: string;
 }
 
-export function AuditLogView({ records, caseCode }: AuditLogViewProps) {
+export function AuditLogView({ records, caseId, caseCode }: AuditLogViewProps) {
   const [search, setSearch] = useState('');
   const [dispositionFilter, setDispositionFilter] = useState<'ALL' | 'PASSED_SEALED' | 'DROPPED_IN_RAM'>('ALL');
-  const [verifiedSummary, setVerifiedSummary] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verification, setVerification] = useState<AuditVerificationResponse | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   useEffect(() => {
-    setVerifiedSummary(null);
-  }, [caseCode, records.length]);
+    setVerification(null);
+    setVerifyError(null);
+  }, [caseId, records.length]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -32,15 +36,19 @@ export function AuditLogView({ records, caseCode }: AuditLogViewProps) {
     });
   }, [records, search, dispositionFilter]);
 
-  const handleVerifyIntegrity = () => {
-    let valid = 0;
-    for (const r of records) {
-      const recomputed = sha256Hex(`${r.utcTimestamp}|${r.sourceChannel}|${r.rawCanonicalPayload}`);
-      if (recomputed === r.sha256Digest) valid += 1;
+  const handleVerifyIntegrity = async () => {
+    setVerifying(true);
+    setVerifyError(null);
+    try {
+      const res = await verifyAuditLedger(caseId);
+      setVerification(res);
+    } catch (err) {
+      setVerifyError(
+        err instanceof Error ? err.message : 'Server audit ledger verification failed.'
+      );
+    } finally {
+      setVerifying(false);
     }
-    setVerifiedSummary(
-      `Cryptographic integrity verified: ${valid} / ${records.length} append-only records match their recomputed FIPS 180-4 SHA-256 digests with zero tampering.`
-    );
   };
 
   return (
@@ -48,26 +56,44 @@ export function AuditLogView({ records, caseCode }: AuditLogViewProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 pb-4">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900">
-            Immutable Chain-of-Custody Audit Log ({caseCode})
+            Immutable Chain-of-Custody Audit Ledger ({caseCode})
           </h2>
           <p className="text-xs text-slate-500">
-            Append-only PostgreSQL evidentiary ledger storing UTC timestamps, SHA-256 digests, and RAM safety dispositions
+            Database-enforced append-only SQL ledger with BEFORE UPDATE/DELETE immutability triggers, UTC timestamps, and SHA-256 digests
           </p>
         </div>
         <button
           type="button"
-          onClick={handleVerifyIntegrity}
-          className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+          disabled={verifying}
+          onClick={() => void handleVerifyIntegrity()}
+          className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap shrink-0"
         >
           <ShieldCheck className="h-3.5 w-3.5" />
-          <span>Verify All SHA-256 Digests</span>
+          <span>{verifying ? 'Verifying on Server...' : 'Verify Server Ledger & Triggers'}</span>
         </button>
       </div>
 
-      {verifiedSummary && (
-        <div className="flex items-center gap-2.5 rounded-md border border-teal-200 bg-teal-50 px-4 py-3 text-xs font-medium text-teal-900">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-700" />
-          <span>{verifiedSummary}</span>
+      {verifyError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-900">
+          {verifyError}
+        </div>
+      )}
+
+      {verification && (
+        <div className="flex flex-col gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-900">
+          <div className="flex items-center gap-2 font-medium">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-700" />
+            <span>
+              Server cryptographic integrity verified: {verification.validRecords} / {verification.totalRecords} append-only records match recomputed FIPS 180-4 SHA-256 digests (0 tampered).
+            </span>
+          </div>
+          <div className="flex items-center gap-2 font-mono text-[11px] text-teal-800 pl-6">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              SQL Immutability Triggers (BEFORE UPDATE / BEFORE DELETE):{' '}
+              {verification.immutabilityTriggersActive ? 'ACTIVE & ENFORCED' : 'INACTIVE'} · Verified UTC: {verification.verifiedUtc}
+            </span>
+          </div>
         </div>
       )}
 

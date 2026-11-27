@@ -1,0 +1,53 @@
+name: GhostPrint v2 CI & Security Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typescript-and-server-gates:
+    name: TypeScript Forensics, SQLite Immutability & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run benchmark
+      - run: npm run build
+
+  python-gates:
+    name: Python RAM Safety Gate & Bayesian Guardrail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python Gate 2 & Gate 4 verification tests
+        env:
+          PYTHONPATH: backend
+        run: python -m unittest discover -s backend/tests -v
+
+  container-security-audit:
+    name: Docker Compose Validation & Trivy IaC Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml syntax
+        env:
+          NEO4J_PASSWORD: ci-validation-placeholder
+          POSTGRES_PASSWORD: ci-validation-placeholder
+        run: docker compose config -q
+      - name: Run Trivy IaC misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "0"

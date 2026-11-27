@@ -9,7 +9,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { EIGHT_SIGNALS, SIGNAL_MAP, computeBayesianFusion } from '../forensics/bayesian';
-import { executeGraphRagQuery, predictMultiHopLinks, type GraphRagQueryResult } from '../forensics/gnnGraphRag';
+import { predictMultiHopLinks, type GraphRagQueryResult } from '../forensics/gnnGraphRag';
+import { runGraphRagQuery } from '../api/client';
 import type { ForensicCase, ForensicEdge, ForensicNode, GraphNodeType, SignalKey } from '../forensics/types';
 
 interface IdentityGraphViewProps {
@@ -292,15 +293,19 @@ export function IdentityGraphView({ forensicCase, onNavigateExport }: IdentityGr
     };
   }, [visibleNodes, visibleEdges, layoutMode, ragResult, forensicCase.nodes, forensicCase.edges]);
 
-  const handleRunGraphRag = (queryText?: string) => {
+  const handleRunGraphRag = async (queryText?: string) => {
     const q = (queryText ?? queryInput).trim();
     if (!q) {
       setRagResult(null);
       return;
     }
     setQueryInput(q);
-    const res = executeGraphRagQuery(q, forensicCase.nodes, forensicCase.edges);
-    setRagResult(res);
+    try {
+      const res = await runGraphRagQuery(forensicCase.id, q);
+      setRagResult(res);
+    } catch {
+      setRagResult(null);
+    }
   };
 
   const handleZoom = (factor: number) => {

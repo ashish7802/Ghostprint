@@ -1,0 +1,87 @@
+{
+  "generatedUtc": "2026-11-27T21:57:47.665Z",
+  "dataset": "benchmarks/sample_gwern_subset.csv (6 labeled positive/negative attribution pairs)",
+  "totalPairsEvaluated": 6,
+  "confusionMatrix": {
+    "tp": 3,
+    "fp": 0,
+    "tn": 3,
+    "fn": 0
+  },
+  "metrics": {
+    "precision": 1,
+    "recall": 1,
+    "f1Score": 1,
+    "falsePositiveRate": 0,
+    "totalRuntimeMs": 42.26,
+    "avgMsPerPair": 7.04
+  },
+  "guardrailChecks": {
+    "singleSignalPosteriorPct": 3,
+    "singleSignalCapEnforced": true,
+    "ramPdqBlocklistDisposition": "DROPPED_IN_RAM",
+    "ramPdqDiskBytesWritten": 0
+  },
+  "pairResults": [
+    {
+      "pairId": "P1",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.917,
+      "prnuPce": 1547.4,
+      "cryptoScore": 0.946
+    },
+    {
+      "pairId": "P2",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.913,
+      "prnuPce": 956.5,
+      "cryptoScore": 0.866
+    },
+    {
+      "pairId": "P3",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.849,
+      "prnuPce": 547.4,
+      "cryptoScore": 0.896
+    },
+    {
+      "pairId": "N1",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.571,
+      "prnuPce": 0.7,
+      "cryptoScore": 0.146
+    },
+    {
+      "pairId": "N2",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.6,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.498,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.09
+    },
+    {
+      "pairId": "N3",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.42,
+      "prnuPce": -1.4,
+      "cryptoScore": 0.07
+    }
+  ]
+}
