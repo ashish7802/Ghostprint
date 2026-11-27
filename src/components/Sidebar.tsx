@@ -88,9 +88,17 @@ export function Sidebar({
       className="flex h-full w-64 flex-col border-r border-slate-200 bg-white"
     >
       <div className="flex h-14 items-center justify-between border-b border-slate-200 px-5">
-        <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-          GhostPrint v2
-        </span>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/src/assets/images/ghostprint_v2_logo_1795814949112.jpg"
+            alt="GhostPrint v2 emblem"
+            referrerPolicy="no-referrer"
+            className="h-7 w-7 shrink-0 rounded-md border border-slate-200 object-cover"
+          />
+          <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
+            GhostPrint v2
+          </span>
+        </div>
         <button
           type="button"
           onClick={onCloseMobile}
