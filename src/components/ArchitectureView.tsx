@@ -76,6 +76,19 @@ export function ArchitectureView() {
             </div>
           ))}
         </div>
+
+        {/* Figure 2 Key Architectural & Legal Guarantees Banner */}
+        <div className="rounded-lg border border-slate-200 bg-slate-100/70 px-5 py-3.5 text-xs text-slate-700 space-y-1">
+          <p className="font-display font-semibold text-slate-900">
+            Key Architectural & Legal Guarantees (Figure 2)
+          </p>
+          <p>
+            · <strong className="font-semibold text-slate-900">Zero Root Exposure:</strong> All crawlers run in ephemeral, non-root Docker containers routed strictly over Tor SOCKS5.
+          </p>
+          <p>
+            · <strong className="font-semibold text-slate-900">Zero Black-Box Accusations:</strong> Every Neo4j edge stores the exact source SHA-256 hash, UTC timestamp, and forensic sub-score.
+          </p>
+        </div>
       </section>
 
       {/* Technology Interconnection Matrix (7 Rows) */}
@@ -159,6 +172,18 @@ export function ArchitectureView() {
             <p className="text-xs text-slate-500">
               Four six-week phases with offline legal benchmarking, RAM firewall testing, GNN evaluation, and open-source release
             </p>
+          </div>
+
+          {/* Figure 3 24-Week Milestone Axis */}
+          <div className="grid grid-cols-12 items-center gap-2 border-b border-slate-200 pb-2 text-[10px] font-mono text-slate-500">
+            <span className="col-span-5 font-sans font-medium text-slate-600">Milestone Deliverable</span>
+            <div className="col-span-7 flex items-center justify-between">
+              <span>Wk 0</span>
+              <span>Wk 6 (MVP)</span>
+              <span>Wk 12 (Forensics)</span>
+              <span>Wk 18 (GNN AI)</span>
+              <span>Wk 24 (Launch)</span>
+            </div>
           </div>
 
           <div className="space-y-3">

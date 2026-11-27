@@ -177,7 +177,7 @@ export function IdentityGraphView({ forensicCase, onNavigateExport }: IdentityGr
             'target-arrow-shape': 'triangle',
             'arrow-scale': 0.85,
             'curve-style': 'bezier',
-            label: hasHighlight ? '' : '',
+            label: '',
           },
         },
         {
@@ -235,35 +235,40 @@ export function IdentityGraphView({ forensicCase, onNavigateExport }: IdentityGr
               name: 'cose',
               animate: false,
               randomize: false,
-              padding: 56,
-              nodeRepulsion: () => 850000,
-              nodeOverlap: 48,
-              idealEdgeLength: () => 185,
-              edgeElasticity: () => 90,
-              gravity: 0.18,
-              numIter: 1200,
+              padding: 40,
+              nodeRepulsion: () => 220000,
+              nodeOverlap: 36,
+              idealEdgeLength: () => 135,
+              edgeElasticity: () => 100,
+              gravity: 0.45,
+              numIter: 1000,
               fit: true,
             }
           : layoutMode === 'concentric'
             ? {
                 name: 'concentric',
                 animate: false,
-                padding: 52,
-                minNodeSpacing: 84,
+                padding: 40,
+                minNodeSpacing: 72,
                 avoidOverlap: true,
                 fit: true,
               }
             : {
                 name: 'breadthfirst',
                 animate: false,
-                padding: 52,
-                spacingFactor: 1.6,
+                padding: 40,
+                spacingFactor: 1.45,
                 avoidOverlap: true,
                 fit: true,
               },
     });
 
-    cy.fit(undefined, 48);
+    cy.on('layoutstop', () => {
+      cy.resize();
+      cy.fit(undefined, 38);
+    });
+    cy.resize();
+    cy.fit(undefined, 38);
 
     cy.on('tap', 'node', (evt) => {
       const id = evt.target.id();
@@ -668,21 +673,44 @@ export function IdentityGraphView({ forensicCase, onNavigateExport }: IdentityGr
                 </h4>
                 <ul className="space-y-2">
                   {multiHopPredictions.slice(0, 3).map((pred) => (
-                    <li
-                      key={`${pred.aliasAId}-${pred.aliasBId}`}
-                      className="rounded-md border border-slate-200 bg-slate-50 p-2.5 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-slate-900">
-                          {pred.aliasALabel} ↔ {pred.aliasBLabel}
-                        </span>
-                        <span className="font-mono font-semibold text-teal-700 tabular-nums">
-                          {(pred.gnnScore * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-600">
-                        {pred.pathLabels.join(' -> ')}
-                      </p>
+                    <li key={`${pred.aliasAId}-${pred.aliasBId}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const edgeIds: string[] = [];
+                          for (let k = 0; k < pred.pathNodeIds.length - 1; k++) {
+                            const a = pred.pathNodeIds[k];
+                            const b = pred.pathNodeIds[k + 1];
+                            for (const e of forensicCase.edges) {
+                              if ((e.source === a && e.target === b) || (e.source === b && e.target === a)) {
+                                edgeIds.push(e.id);
+                              }
+                            }
+                          }
+                          setQueryInput(`Highlight ${pred.hopCount}-hop path: ${pred.aliasALabel} to ${pred.aliasBLabel}`);
+                          setRagResult({
+                            naturalQuery: `Highlight ${pred.hopCount}-hop path: ${pred.aliasALabel} to ${pred.aliasBLabel}`,
+                            generatedCypher: `MATCH p = shortestPath((a:Alias {label: '${pred.aliasALabel}'})-[*1..3]-(b:Alias {label: '${pred.aliasBLabel}'}))\nRETURN [n IN nodes(p) | n.label] AS path, [r IN relationships(p) | r.sourceSha256] AS sha256_proof;`,
+                            matchedNodeIds: pred.pathNodeIds,
+                            matchedEdgeIds: edgeIds,
+                            summary: `${pred.explanation} (PyG GNN score ${(pred.gnnScore * 100).toFixed(1)}%).`,
+                            multiHopPaths: [pred],
+                          });
+                        }}
+                        className="w-full rounded-md border border-slate-200 bg-slate-50 p-2.5 text-left text-xs transition-colors hover:border-blue-300 hover:bg-blue-50/50"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-slate-900">
+                            {pred.aliasALabel} ↔ {pred.aliasBLabel}
+                          </span>
+                          <span className="font-mono font-semibold text-teal-700 tabular-nums">
+                            {(pred.gnnScore * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                        <p className="mt-1 font-mono text-[11px] text-slate-600">
+                          {pred.pathLabels.join(' -> ')}
+                        </p>
+                      </button>
                     </li>
                   ))}
                 </ul>

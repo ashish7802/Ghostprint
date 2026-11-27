@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, FileCheck2 } from 'lucide-react';
 import { computeBayesianFusion } from '../forensics/bayesian';
 import { buildStix21Bundle } from '../forensics/stixExporter';
@@ -13,6 +13,11 @@ export function DossierExportView({ forensicCase }: DossierExportViewProps) {
   const [targetPlatform, setTargetPlatform] = useState<'OpenCTI' | 'MISP'>('OpenCTI');
   const [copiedStix, setCopiedStix] = useState(false);
   const [lastDossier, setLastDossier] = useState<SignedDossierSummary | null>(null);
+
+  useEffect(() => {
+    setLastDossier(null);
+    setCopiedStix(false);
+  }, [forensicCase.id]);
 
   const fusion = useMemo(
     () => computeBayesianFusion(forensicCase.signalScores),

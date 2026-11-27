@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   SYNTHETIC_PDQ_BLOCKLIST,
@@ -36,19 +36,31 @@ interface PipelineRunResult {
   linkedSummary: string;
 }
 
+const DEFAULT_ENTITY_BY_TYPE: Record<'text' | 'media' | 'crypto' | 'opsec', string> = {
+  media: 'PRNU-SENSOR-NEW-04',
+  crypto: '0x4b81...f92e (MATIC)',
+  text: 'PostNL Corridor Note',
+  opsec: 'PGP Subkey 7A19 B03C',
+};
+
 export function IngestionGateView({
   forensicCase,
   onArtifactProcessed,
 }: IngestionGateViewProps) {
   const [sourceChannel, setSourceChannel] = useState('Public Telegram Channel (Telethon Collector)');
   const [artifactType, setArtifactType] = useState<'text' | 'media' | 'crypto' | 'opsec'>('media');
-  const [entityLabel, setEntityLabel] = useState('0x4b81...f92e (MATIC)');
+  const [entityLabel, setEntityLabel] = useState(DEFAULT_ENTITY_BY_TYPE.media);
   const [payloadText, setPayloadText] = useState(
-    'Observed public storefront listing referencing double vacuum-sealed mylar PostNL dispatch and bridge settlement.'
+    'Observed public storefront catalog photo (EXIF stripped) — evaluate 256-bit Meta PDQ hash in volatile RAM before sealing.'
   );
   const [simulateBlocklistHit, setSimulateBlocklistHit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<PipelineRunResult | null>(null);
+
+  useEffect(() => {
+    setLastRun(null);
+    setValidationError(null);
+  }, [forensicCase.id]);
 
   const handleIngest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,6 +306,9 @@ export function IngestionGateView({
                   const val = e.target.value as 'text' | 'media' | 'crypto' | 'opsec';
                   setArtifactType(val);
                   if (val !== 'media') setSimulateBlocklistHit(false);
+                  if (Object.values(DEFAULT_ENTITY_BY_TYPE).includes(entityLabel)) {
+                    setEntityLabel(DEFAULT_ENTITY_BY_TYPE[val]);
+                  }
                 }}
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
               >

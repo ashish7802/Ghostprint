@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Search, ShieldCheck } from 'lucide-react';
 import { sha256Hex } from '../forensics/stixExporter';
 import type { CustodyAuditRecord } from '../forensics/types';
@@ -12,6 +12,10 @@ export function AuditLogView({ records, caseCode }: AuditLogViewProps) {
   const [search, setSearch] = useState('');
   const [dispositionFilter, setDispositionFilter] = useState<'ALL' | 'PASSED_SEALED' | 'DROPPED_IN_RAM'>('ALL');
   const [verifiedSummary, setVerifiedSummary] = useState<string | null>(null);
+
+  useEffect(() => {
+    setVerifiedSummary(null);
+  }, [caseCode, records.length]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

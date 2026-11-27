@@ -317,6 +317,54 @@ def inspect_in_ram(image_bytes: bytes, blocklist_hashes: list[np.ndarray], thres
         "pdq_quality": quality,
     }`,
   },
+  {
+    path: 'workers/gnn/hetero_gnn.py',
+    description: 'PyTorch Geometric (PyG) heterogeneous GNN multi-hop link predictor consuming Neo4j GDS subgraph tensors',
+    language: 'python',
+    content: `import torch
+from torch_geometric.nn import HeteroConv, SAGEConv
+
+class GhostPrintHeteroGNN(torch.nn.Module):
+    """Multi-hop link predictor across Alias, Wallet, PGPKey, DeviceSensor, and LogisticsHub nodes."""
+    def __init__(self, hidden_channels: int = 64):
+        super().__init__()
+        self.conv1 = HeteroConv({
+            ("Alias", "PRNU_SENSOR_DNA", "DeviceSensor"): SAGEConv((-1, -1), hidden_channels),
+            ("Alias", "PAYOUT_WALLET", "Wallet"): SAGEConv((-1, -1), hidden_channels),
+            ("Wallet", "BRIDGE_TIMING_HOP", "Wallet"): SAGEConv((-1, -1), hidden_channels),
+            ("Alias", "PGP_SUBKEY_SIGNED", "PGPKey"): SAGEConv((-1, -1), hidden_channels),
+            ("Alias", "FULFILLMENT_PROFILE", "LogisticsHub"): SAGEConv((-1, -1), hidden_channels),
+        }, aggr="sum")
+
+    def forward(self, x_dict, edge_index_dict):
+        x_dict = self.conv1(x_dict, edge_index_dict)
+        return {k: v.relu() for k, v in x_dict.items()}`,
+  },
+  {
+    path: 'dossier_exporter/stix_opencti/exporter.py',
+    description: 'Standardized STIX 2.1 bundle translation layer for one-click OpenCTI & MISP synchronization',
+    language: 'python',
+    content: `import hashlib
+import json
+from stix2 import Bundle, Identity, Indicator, Relationship, ThreatActor
+
+def export_stix21_package(case_id: str, aliases: list[str], posterior_pct: float, indicators: list[dict]) -> dict:
+    producer = Identity(name="GhostPrint v2 Passive OSINT Engine", identity_class="system")
+    actor = ThreatActor(
+        name=aliases[0],
+        aliases=aliases,
+        confidence=int(round(posterior_pct)),
+        labels=["ghostprint-v2", "passive-osint", "human-in-the-loop"],
+    )
+    objs = [producer, actor]
+    for ind in indicators:
+        stix_ind = Indicator(name=ind["name"], pattern_type="stix", pattern=ind["pattern"])
+        objs.append(stix_ind)
+        objs.append(Relationship(relationship_type="indicates", source_ref=stix_ind.id, target_ref=actor.id))
+    bundle = json.loads(Bundle(objects=objs).serialize())
+    bundle["x_ghostprint_bundle_sha256"] = hashlib.sha256(json.dumps(bundle, sort_keys=True).encode()).hexdigest()
+    return bundle`,
+  },
 ];
 
 export const REPO_DIRECTORY_TREE = [

@@ -68,15 +68,94 @@ export function generateSyntheticSensorFrame(
         115 +
         55 * Math.sin(x * freqX + phase) * Math.cos(y * freqY - phase * 0.5) +
         20 * Math.cos((x + y) * 0.05 + phase);
-      // Microscopic silicon PRNU multiplicative factor K in [-0.045, +0.045]
-      const prnuK = (sensorRng() - 0.5) * 0.09;
-      // Small random shot noise independent of sensor
-      const shotNoise = (sceneRng() - 0.5) * 1.4;
+      // Realistic microscopic silicon PRNU multiplicative factor K in [-0.024, +0.024]
+      const prnuK = (sensorRng() - 0.5) * 0.048;
+      // Independent photon shot noise
+      const shotNoise = (sceneRng() - 0.5) * 3.4;
       const val = Math.max(0, Math.min(255, sceneBase * (1 + prnuK) + shotNoise));
       frame[y * size + x] = val;
     }
   }
   return frame;
+}
+
+export interface ExifInspectionResult {
+  format: 'JPEG' | 'PNG' | 'WEBP' | 'UNKNOWN';
+  exifPresent: boolean;
+  gpsTagPresent: boolean;
+  byteLength: number;
+  summary: string;
+}
+
+/**
+ * In-memory ExifTool-style binary header scanner (workers/pdq_exif/).
+ * Inspects raw bytes in volatile RAM for JPEG APP1 ("Exif\0\0"), PNG "eXIf",
+ * or GPS IFD indicators without writing files to disk.
+ */
+export function inspectBinaryExifInRam(bytes: Uint8Array): ExifInspectionResult {
+  const byteLength = bytes.length;
+  let format: ExifInspectionResult['format'] = 'UNKNOWN';
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    format = 'JPEG';
+  } else if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    format = 'PNG';
+  } else if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45
+  ) {
+    format = 'WEBP';
+  }
+
+  // Scan first 64KB in volatile memory for ASCII markers "Exif\0\0" or PNG "eXIf"
+  const scanLimit = Math.min(bytes.length, 65536);
+  let exifPresent = false;
+  let gpsTagPresent = false;
+
+  for (let i = 0; i < scanLimit - 1; i++) {
+    if (
+      i + 5 < scanLimit &&
+      bytes[i] === 0x45 &&
+      bytes[i + 1] === 0x78 &&
+      bytes[i + 2] === 0x69 &&
+      bytes[i + 3] === 0x66 &&
+      bytes[i + 4] === 0x00 &&
+      bytes[i + 5] === 0x00
+    ) {
+      exifPresent = true;
+    }
+    if (
+      i + 3 < scanLimit &&
+      bytes[i] === 0x65 &&
+      bytes[i + 1] === 0x58 &&
+      bytes[i + 2] === 0x49 &&
+      bytes[i + 3] === 0x66
+    ) {
+      exifPresent = true;
+    }
+    // Check for TIFF GPSInfo IFD pointer tag (0x8825 big-endian or 0x2588 little-endian)
+    if (
+      exifPresent &&
+      ((bytes[i] === 0x88 && bytes[i + 1] === 0x25) ||
+        (bytes[i] === 0x25 && bytes[i + 1] === 0x88))
+    ) {
+      gpsTagPresent = true;
+    }
+  }
+
+  const summary = exifPresent
+    ? `${format} container (${byteLength} B) — EXIF metadata header detected${gpsTagPresent ? ' (GPS IFD present)' : ' (no GPS IFD)'}.`
+    : `${format} container (${byteLength} B) — EXIF metadata stripped; hardware attribution relies on PRNU silicon noise residual.`;
+
+  return { format, exifPresent, gpsTagPresent, byteLength, summary };
 }
 
 /**

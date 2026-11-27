@@ -18,14 +18,24 @@ export interface StylometryResult {
   punctuationRhythmSimilarity: number; // 0..1
   antiLlmResilience: number; // 0..1
   sharedDistinctiveNgrams: string[];
+  detectedScripts: string[];
+  crossLingualMode: boolean;
   tokenCountA: number;
   tokenCountB: number;
+}
+
+function detectScript(text: string): string {
+  if (/[\u0400-\u04FF]/.test(text)) return 'Cyrillic';
+  if (/[\u0600-\u06FF]/.test(text)) return 'Arabic';
+  if (/[\u4E00-\u9FFF]/.test(text)) return 'CJK';
+  if (/[äöüßÄÖÜ]/.test(text)) return 'Latin (DE)';
+  return 'Latin';
 }
 
 function tokenizeWords(text: string): string[] {
   return text
     .toLowerCase()
-    .replace(/[^a-z0-9'\s-]/g, ' ')
+    .replace(/[^\p{L}\p{N}'\s-]/gu, ' ')
     .split(/\s+/)
     .filter(Boolean);
 }
@@ -78,7 +88,7 @@ function punctuationProfile(text: string): number[] {
       .filter(Boolean)
       .reduce((acc, s, _, arr) => acc + s.length / arr.length, 0) / 120;
   const digitRatio = (text.match(/\d/g)?.length ?? 0) / len;
-  const upperRatio = (text.match(/[A-Z]/g)?.length ?? 0) / len;
+  const upperRatio = (text.match(/\p{Lu}/gu)?.length ?? 0) / len;
 
   return [
     ...chars.map((c) => ((text.split(c).length - 1) / len) * 25),
@@ -104,6 +114,9 @@ function vectorCosine(a: number[], b: number[]): number {
 export function analyzeStylometry(textA: string, textB: string): StylometryResult {
   const wordsA = tokenizeWords(textA);
   const wordsB = tokenizeWords(textB);
+  const scriptA = detectScript(textA);
+  const scriptB = detectScript(textB);
+  const crossLingualMode = scriptA !== scriptB;
 
   // Burrows' Delta approximation over function-word distribution
   const freqA = functionWordFrequencies(wordsA);
@@ -120,15 +133,26 @@ export function analyzeStylometry(textA: string, textB: string): StylometryResul
   const burrowsDelta = Number((deltaSum / FUNCTION_WORDS.length).toFixed(3));
   const burrowsSimilarity = Math.max(0, Math.min(1, Math.exp(-burrowsDelta * 0.95)));
 
-  // Character 3-gram cosine similarity (robust against minor paraphrasing & lexical substitution)
+  // Character 3-gram cosine similarity (Unicode-aware, robust against paraphrasing)
   const ngramsA = extractCharNgrams(textA, 3);
   const ngramsB = extractCharNgrams(textB, 3);
   const charNgramCosine = cosineSimilarity(ngramsA, ngramsB);
 
-  // Punctuation + structural cadence similarity
+  // Punctuation + structural cadence similarity (persists even across language translation)
   const pA = punctuationProfile(textA);
   const pB = punctuationProfile(textB);
   const punctuationRhythmSimilarity = vectorCosine(pA, pB);
+
+  // Word-length distribution cosine (language-independent syntactic cadence)
+  const wordLenHist = (words: string[]): number[] => {
+    const bins = new Array<number>(8).fill(0);
+    const total = Math.max(1, words.length);
+    for (const w of words) {
+      bins[Math.min(7, Math.max(0, w.length - 1))] += 1 / total;
+    }
+    return bins;
+  };
+  const structuralCadence = vectorCosine(wordLenHist(wordsA), wordLenHist(wordsB));
 
   // Identify top distinctive overlapping 3-grams (excluding pure spaces)
   const sharedPairs: Array<[string, number]> = [];
@@ -141,16 +165,26 @@ export function analyzeStylometry(textA: string, textB: string): StylometryResul
   sharedPairs.sort((a, b) => b[1] - a[1]);
   const sharedDistinctiveNgrams = sharedPairs.slice(0, 8).map(([g]) => g);
 
-  // Anti-LLM resilience emphasizes character n-gram cadence & structural rhythm over surface vocabulary
-  const antiLlmResilience = Math.min(1, charNgramCosine * 0.62 + punctuationRhythmSimilarity * 0.38);
+  // Anti-LLM & Cross-Lingual resilience weights structural cadence higher when scripts differ
+  const antiLlmResilience = crossLingualMode
+    ? Math.min(1, punctuationRhythmSimilarity * 0.55 + structuralCadence * 0.45)
+    : Math.min(1, charNgramCosine * 0.62 + punctuationRhythmSimilarity * 0.38);
 
-  const compositeScore = Math.max(
-    0,
-    Math.min(
-      1,
-      burrowsSimilarity * 0.34 + charNgramCosine * 0.44 + punctuationRhythmSimilarity * 0.22
-    )
-  );
+  const compositeScore = crossLingualMode
+    ? Math.max(
+        0,
+        Math.min(
+          1,
+          punctuationRhythmSimilarity * 0.46 + structuralCadence * 0.38 + charNgramCosine * 0.16
+        )
+      )
+    : Math.max(
+        0,
+        Math.min(
+          1,
+          burrowsSimilarity * 0.34 + charNgramCosine * 0.44 + punctuationRhythmSimilarity * 0.22
+        )
+      );
 
   return {
     compositeScore: Number(compositeScore.toFixed(3)),
@@ -160,6 +194,8 @@ export function analyzeStylometry(textA: string, textB: string): StylometryResul
     punctuationRhythmSimilarity: Number(punctuationRhythmSimilarity.toFixed(3)),
     antiLlmResilience: Number(antiLlmResilience.toFixed(3)),
     sharedDistinctiveNgrams,
+    detectedScripts: Array.from(new Set([scriptA, scriptB])),
+    crossLingualMode,
     tokenCountA: wordsA.length,
     tokenCountB: wordsB.length,
   };

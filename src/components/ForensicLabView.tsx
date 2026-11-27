@@ -13,6 +13,7 @@ import {
 import { EIGHT_SIGNALS, computeBayesianFusion } from '../forensics/bayesian';
 import { analyzeCircadianRhythm } from '../forensics/circadian';
 import { correlateCrossChainBridge } from '../forensics/cryptoBridge';
+import { predictMultiHopLinks } from '../forensics/gnnGraphRag';
 import { analyzeOpsecPgpPivot, extractLogisticsTaxonomy } from '../forensics/logisticsOpsec';
 import {
   comparePdqHashes,
@@ -20,21 +21,31 @@ import {
   correlatePrnuResiduals,
   extractPrnuResidual,
   generateSyntheticSensorFrame,
+  inspectBinaryExifInRam,
+  type ExifInspectionResult,
 } from '../forensics/prnuPdq';
 import { analyzeStylometry } from '../forensics/stylometry';
-import type { CryptoBridgeSample, ForensicCase, SignalKey, SignalScores } from '../forensics/types';
+import type { CryptoBridgeSample, ForensicCase, SignalScores } from '../forensics/types';
 
 interface ForensicLabViewProps {
   forensicCase: ForensicCase;
   onUpdateCaseScores: (updatedScores: SignalScores) => void;
 }
 
-type LabTab = 'prnu_pdq' | 'stylometry' | 'crypto' | 'circadian' | 'logistics_opsec' | 'bayesian';
+type LabTab =
+  | 'prnu_pdq'
+  | 'stylometry'
+  | 'crypto'
+  | 'gnn'
+  | 'circadian'
+  | 'logistics_opsec'
+  | 'bayesian';
 
 const LAB_TABS: Array<{ id: LabTab; label: string }> = [
   { id: 'prnu_pdq', label: 'PRNU Sensor DNA & PDQ' },
   { id: 'stylometry', label: 'Stylometry + Anti-LLM' },
   { id: 'crypto', label: 'Cross-Chain Crypto' },
+  { id: 'gnn', label: 'GNN Multi-Hop AI' },
   { id: 'circadian', label: 'Circadian / Timezone' },
   { id: 'logistics_opsec', label: 'Logistics NLP & OPSEC' },
   { id: 'bayesian', label: 'Bayesian 8-Signal Fusion' },
@@ -73,6 +84,10 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
   const [customFileNames, setCustomFileNames] = useState<{ a: string; b: string }>({
     a: 'Sample A · EXIF Stripped',
     b: 'Sample B · Cropped & EXIF Stripped',
+  });
+  const [exifInfo, setExifInfo] = useState<{ a: ExifInspectionResult | null; b: ExifInspectionResult | null }>({
+    a: null,
+    b: null,
   });
   const canvasImgARef = useRef<HTMLCanvasElement | null>(null);
   const canvasResARef = useRef<HTMLCanvasElement | null>(null);
@@ -116,6 +131,7 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
     setPrnuScenario(forensicCase.prnuSeedA === forensicCase.prnuSeedB ? 'same' : 'different');
     setCustomFrameA(null);
     setCustomFrameB(null);
+    setExifInfo({ a: null, b: null });
   }, [forensicCase]);
 
   // Compute PRNU & PDQ in volatile memory
@@ -153,6 +169,11 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
 
   const handleUploadImage = (slot: 'a' | 'b', file: File | undefined) => {
     if (!file) return;
+    // Inspect raw bytes in volatile RAM for EXIF APP1 / PNG eXIf headers (workers/pdq_exif/)
+    file.arrayBuffer().then((buf) => {
+      const exif = inspectBinaryExifInRam(new Uint8Array(buf));
+      setExifInfo((prev) => ({ ...prev, [slot]: exif }));
+    });
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -184,6 +205,10 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
 
   const stylometryRes = useMemo(() => analyzeStylometry(textA, textB), [textA, textB]);
   const cryptoRes = useMemo(() => correlateCrossChainBridge(cryptoForm), [cryptoForm]);
+  const gnnPredictions = useMemo(
+    () => predictMultiHopLinks(forensicCase.nodes, forensicCase.edges),
+    [forensicCase.nodes, forensicCase.edges]
+  );
 
   const parsedHours = useMemo(
     () =>
@@ -336,6 +361,9 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
                 <p className="mt-0.5 break-all font-mono text-[11px] text-slate-700">
                   {prnuEvaluation.pdq.hashAHex}
                 </p>
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  ExifTool RAM Scan: {exifInfo.a ? exifInfo.a.summary : 'EXIF APP1 stripped (synthetic darknet listing photo).'}
+                </p>
               </div>
             </div>
 
@@ -377,6 +405,9 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
                 <p className="text-[11px] text-slate-500">256-Bit PDQ Perceptual Hash (B)</p>
                 <p className="mt-0.5 break-all font-mono text-[11px] text-slate-700">
                   {prnuEvaluation.pdq.hashBHex}
+                </p>
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  ExifTool RAM Scan: {exifInfo.b ? exifInfo.b.summary : 'EXIF APP1 stripped & cropped (synthetic darknet listing photo).'}
                 </p>
               </div>
             </div>
@@ -507,6 +538,13 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
                 <dt className="text-slate-500">Anti-LLM Paraphrase Resilience</dt>
                 <dd className="font-mono font-semibold text-teal-700 tabular-nums">
                   {(stylometryRes.antiLlmResilience * 100).toFixed(1)}%
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Detected Script Profile</dt>
+                <dd className="font-medium text-slate-900">
+                  {stylometryRes.detectedScripts.join(' / ')}
+                  {stylometryRes.crossLingualMode ? ' (Cross-Lingual)' : ''}
                 </dd>
               </div>
             </dl>
@@ -688,6 +726,104 @@ export function ForensicLabView({ forensicCase, onUpdateCaseScores }: ForensicLa
             </dl>
             <p className="border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-600">
               {cryptoRes.explanation}
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Empirical reference (arXiv 2025): EVM cross-chain bridge correlation achieves up to 99.65% for deposits and 92.78% for withdrawals across DeFi liquidity pools.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PyTorch Geometric Heterogeneous GNN Multi-Hop Predictor */}
+      {activeLab === 'gnn' && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 lg:col-span-8">
+            <div>
+              <h3 className="font-display text-sm font-semibold text-slate-900">
+                PyTorch Geometric Heterogeneous GNN Multi-Hop Link Predictor (12% Weight)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Exports Neo4j GDS heterogeneous subgraphs (Alias, Wallet, DeviceSensor, PGPKey, LogisticsHub) to uncover 2-hop and 3-hop operational ties invisible to single-signal baselines
+              </p>
+            </div>
+
+            {gnnPredictions.length === 0 ? (
+              <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">
+                No multi-hop alias paths discovered in this case subgraph.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-md border border-slate-200">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                      <th className="px-3.5 py-2.5 font-semibold">Alias Pair</th>
+                      <th className="px-3.5 py-2.5 font-semibold">Discovered Multi-Hop Path</th>
+                      <th className="px-3.5 py-2.5 font-semibold">Hops</th>
+                      <th className="px-3.5 py-2.5 text-right font-semibold">GNN Score</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {gnnPredictions.map((pred) => (
+                      <tr key={`${pred.aliasAId}-${pred.aliasBId}`}>
+                        <td className="px-3.5 py-2.5 font-medium text-slate-900 whitespace-nowrap">
+                          {pred.aliasALabel} ↔ {pred.aliasBLabel}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-700">
+                          {pred.pathLabels.join(' -> ')}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-slate-600 tabular-nums">
+                          {pred.hopCount}-hop
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-teal-700 tabular-nums">
+                          {(pred.gnnScore * 100).toFixed(1)}%
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 lg:col-span-4">
+            <div>
+              <p className="text-xs text-slate-500">Neo4j GDS Subgraph Tensor Summary</p>
+              <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+                {forensicCase.nodes.length} nodes · {forensicCase.edges.length} edges
+              </p>
+            </div>
+            <dl className="space-y-2.5 border-t border-slate-200 pt-3 text-xs">
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Direct Single-Hop Alias Edges</dt>
+                <dd className="font-mono font-semibold text-slate-900 tabular-nums">
+                  {
+                    forensicCase.edges.filter((e) => {
+                      const src = forensicCase.nodes.find((n) => n.id === e.source);
+                      const dst = forensicCase.nodes.find((n) => n.id === e.target);
+                      return src?.type === 'Alias' && dst?.type === 'Alias';
+                    }).length
+                  }
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Multi-Hop Ties Discovered</dt>
+                <dd className="font-mono font-semibold text-teal-700 tabular-nums">
+                  {gnnPredictions.length}
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Top GNN Link Confidence</dt>
+                <dd className="font-mono font-semibold text-slate-900 tabular-nums">
+                  {gnnPredictions[0] ? `${(gnnPredictions[0].gnnScore * 100).toFixed(1)}%` : 'N/A'}
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Worker Module</dt>
+                <dd className="font-mono text-slate-700">workers/gnn/</dd>
+              </div>
+            </dl>
+            <p className="border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-600">
+              Every predicted multi-hop tie remains fully explainable because each traversed Neo4j edge retains its source artifact SHA-256 hash and UTC timestamp.
             </p>
           </div>
         </div>

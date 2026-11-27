@@ -10,6 +10,7 @@ import {
   evaluateRamSafetyGate,
   extractPrnuResidual,
   generateSyntheticSensorFrame,
+  inspectBinaryExifInRam,
 } from './prnuPdq';
 import { correlateCrossChainBridge } from './cryptoBridge';
 import { analyzeCircadianRhythm } from './circadian';
@@ -307,4 +308,29 @@ test('GNN multi-hop link predictor, GraphRAG Cypher generator, SHA-256, and STIX
   assert.equal(stix.x_ghostprint_bundle_sha256.length, 64);
   assert.ok(stix.objects.some((o) => o.type === 'threat-actor'));
   assert.ok(stix.objects.some((o) => o.type === 'indicator'));
+});
+
+test('Cross-lingual stylometry preserves Unicode tokens and detects mixed scripts', () => {
+  const ruPost = 'Продаю свежий VPN доступ — выручка 120M+, гарант форума; цена 4.5k USDT. Пишите в Tox.';
+  const enPost = 'Selling fresh VPN access — revenue 120M+, forum guarantor; price 4.5k USDT. Write via Tox.';
+  const res = analyzeStylometry(ruPost, enPost);
+  assert.equal(res.crossLingualMode, true);
+  assert.ok(res.tokenCountA >= 10, `Expected Cyrillic tokens >= 10, got ${res.tokenCountA}`);
+  assert.ok(res.detectedScripts.includes('Cyrillic') && res.detectedScripts.includes('Latin'));
+  assert.ok(res.compositeScore > 0.55);
+});
+
+test('In-memory EXIF header scanner detects EXIF APP1 markers vs stripped JPEGs', () => {
+  // Minimal JPEG header containing "Exif\0\0"
+  const jpegWithExif = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x10, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x88, 0x25]);
+  const jpegStripped = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+
+  const r1 = inspectBinaryExifInRam(jpegWithExif);
+  assert.equal(r1.format, 'JPEG');
+  assert.equal(r1.exifPresent, true);
+  assert.equal(r1.gpsTagPresent, true);
+
+  const r2 = inspectBinaryExifInRam(jpegStripped);
+  assert.equal(r2.format, 'JPEG');
+  assert.equal(r2.exifPresent, false);
 });
