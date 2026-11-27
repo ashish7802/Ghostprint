@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2026-11-27T21:57:47.665Z",
+  "generatedUtc": "2026-11-27T22:16:23.301Z",
   "dataset": "benchmarks/sample_gwern_subset.csv (6 labeled positive/negative attribution pairs)",
   "totalPairsEvaluated": 6,
   "confusionMatrix": {
@@ -13,8 +13,8 @@
     "recall": 1,
     "f1Score": 1,
     "falsePositiveRate": 0,
-    "totalRuntimeMs": 42.26,
-    "avgMsPerPair": 7.04
+    "totalRuntimeMs": 46.43,
+    "avgMsPerPair": 7.74
   },
   "guardrailChecks": {
     "singleSignalPosteriorPct": 3,
