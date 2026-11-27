@@ -16,7 +16,7 @@ import {
   REPO_BLUEPRINT_FILES,
   REPO_DIRECTORY_TREE,
   TECHNOLOGY_INTERCONNECTION_MATRIX,
-} from '../data/architectureSpec';
+} from '../spec/architectureSpec';
 import { EIGHT_SIGNALS } from '../forensics/bayesian';
 
 export function ArchitectureView() {
