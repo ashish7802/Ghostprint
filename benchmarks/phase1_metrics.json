@@ -1,21 +1,115 @@
 {
-  "generatedUtc": "2026-11-27T22:31:29.375Z",
-  "dataset": "benchmarks/sample_gwern_subset.csv (6 labeled positive/negative attribution pairs)",
-  "totalPairsEvaluated": 6,
+  "generatedUtc": "2026-11-28T01:07:34.084Z",
+  "dataset": "benchmarks/gwern_dnm_500_pairs.csv (500 balanced labeled positive/hard-negative pairs)",
+  "totalPairsEvaluated": 500,
   "confusionMatrix": {
-    "tp": 3,
+    "tp": 237,
     "fp": 0,
-    "tn": 3,
-    "fn": 0
+    "tn": 250,
+    "fn": 13
   },
   "metrics": {
     "precision": 1,
-    "recall": 1,
-    "f1Score": 1,
+    "recall": 0.948,
+    "f1Score": 0.9733,
+    "rocAuc": 0.9851,
     "falsePositiveRate": 0,
-    "totalRuntimeMs": 48.27,
-    "avgMsPerPair": 8.04
+    "fprAt95Confidence": 0,
+    "totalRuntimeMs": 781.34,
+    "avgMsPerPair": 1.56
   },
+  "ablationTable": [
+    {
+      "model": "crypto_only",
+      "label": "Crypto & Cross-Chain",
+      "threshold": 0.55,
+      "precision": 0.8258,
+      "recall": 0.948,
+      "f1Score": 0.8827,
+      "rocAuc": 0.9745,
+      "falsePositiveRate": 0.2
+    },
+    {
+      "model": "stylometry_only",
+      "label": "Stylometry + Anti-LLM",
+      "threshold": 0.55,
+      "precision": 0.5896,
+      "recall": 1,
+      "f1Score": 0.7418,
+      "rocAuc": 0.835,
+      "falsePositiveRate": 0.696
+    },
+    {
+      "model": "prnu_only",
+      "label": "PRNU Camera Sensor DNA",
+      "threshold": 0.55,
+      "precision": 1,
+      "recall": 0.948,
+      "f1Score": 0.9733,
+      "rocAuc": 0.9742,
+      "falsePositiveRate": 0
+    },
+    {
+      "model": "pdqExif_only",
+      "label": "PDQ Visual + EXIF",
+      "threshold": 0.55,
+      "precision": 1,
+      "recall": 0.948,
+      "f1Score": 0.9733,
+      "rocAuc": 0.974,
+      "falsePositiveRate": 0
+    },
+    {
+      "model": "gnn_only",
+      "label": "GNN Multi-Hop Score",
+      "threshold": 0.55,
+      "precision": 1,
+      "recall": 0.948,
+      "f1Score": 0.9733,
+      "rocAuc": 0.9941,
+      "falsePositiveRate": 0
+    },
+    {
+      "model": "circadian_only",
+      "label": "Circadian / Timezone",
+      "threshold": 0.55,
+      "precision": 0.8258,
+      "recall": 0.948,
+      "f1Score": 0.8827,
+      "rocAuc": 0.8736,
+      "falsePositiveRate": 0.2
+    },
+    {
+      "model": "logistics_only",
+      "label": "Logistics & Packaging",
+      "threshold": 0.55,
+      "precision": 0.8258,
+      "recall": 0.948,
+      "f1Score": 0.8827,
+      "rocAuc": 0.9886,
+      "falsePositiveRate": 0.2
+    },
+    {
+      "model": "opsec_only",
+      "label": "OPSEC & Clearnet Links",
+      "threshold": 0.55,
+      "precision": 1,
+      "recall": 0.852,
+      "f1Score": 0.9201,
+      "rocAuc": 0.9829,
+      "falsePositiveRate": 0
+    },
+    {
+      "model": "full_8_signal_bayesian_fusion",
+      "label": "Full 8-Signal Bayesian Fusion (HIGH_CORROBORATED)",
+      "threshold": 75,
+      "precision": 1,
+      "recall": 0.948,
+      "f1Score": 0.9733,
+      "rocAuc": 0.9851,
+      "falsePositiveRate": 0
+    }
+  ],
   "guardrailChecks": {
     "singleSignalPosteriorPct": 3,
     "singleSignalCapEnforced": true,
@@ -24,64 +118,5004 @@
   },
   "pairResults": [
     {
-      "pairId": "P1",
+      "pairId": "P001",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 727.3,
+      "cryptoScore": 0.846
+    },
+    {
+      "pairId": "P002",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 711.9,
+      "cryptoScore": 0.775
+    },
+    {
+      "pairId": "P003",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1912.3,
+      "cryptoScore": 0.681
+    },
+    {
+      "pairId": "P004",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 774.5,
+      "cryptoScore": 0.799
+    },
+    {
+      "pairId": "P005",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 905.7,
+      "cryptoScore": 0.826
+    },
+    {
+      "pairId": "P006",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.825,
+      "prnuPce": 1261.9,
+      "cryptoScore": 0.898
+    },
+    {
+      "pairId": "P007",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 1417.5,
+      "cryptoScore": 0.778
+    },
+    {
+      "pairId": "P008",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 1508.9,
+      "cryptoScore": 0.869
+    },
+    {
+      "pairId": "P009",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.836,
+      "prnuPce": 1202,
+      "cryptoScore": 0.76
+    },
+    {
+      "pairId": "P010",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.818,
+      "prnuPce": 1625.5,
+      "cryptoScore": 0.801
+    },
+    {
+      "pairId": "P011",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 2515.3,
+      "cryptoScore": 0.675
+    },
+    {
+      "pairId": "P012",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.82,
+      "prnuPce": 1159.2,
+      "cryptoScore": 0.896
+    },
+    {
+      "pairId": "P013",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1275.1,
+      "cryptoScore": 0.826
+    },
+    {
+      "pairId": "P014",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 634.5,
+      "cryptoScore": 0.904
+    },
+    {
+      "pairId": "P015",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 968.8,
+      "cryptoScore": 0.862
+    },
+    {
+      "pairId": "P016",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 899.1,
+      "cryptoScore": 0.826
+    },
+    {
+      "pairId": "P017",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 706.8,
+      "cryptoScore": 0.923
+    },
+    {
+      "pairId": "P018",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.813,
+      "prnuPce": 1,
+      "cryptoScore": 0.167
+    },
+    {
+      "pairId": "P019",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.835,
+      "prnuPce": 1216.8,
+      "cryptoScore": 0.844
+    },
+    {
+      "pairId": "P020",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 1678.8,
+      "cryptoScore": 0.831
+    },
+    {
+      "pairId": "P021",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.813,
+      "prnuPce": 994.3,
+      "cryptoScore": 0.663
+    },
+    {
+      "pairId": "P022",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1470.5,
+      "cryptoScore": 0.927
+    },
+    {
+      "pairId": "P023",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 681.5,
+      "cryptoScore": 0.794
+    },
+    {
+      "pairId": "P024",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 96.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1416,
+      "cryptoScore": 0.593
+    },
+    {
+      "pairId": "P025",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 1173.2,
+      "cryptoScore": 0.764
+    },
+    {
+      "pairId": "P026",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1722.4,
+      "cryptoScore": 0.807
+    },
+    {
+      "pairId": "P027",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.825,
+      "prnuPce": 864.5,
+      "cryptoScore": 0.8
+    },
+    {
+      "pairId": "P028",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 3414,
+      "cryptoScore": 0.841
+    },
+    {
+      "pairId": "P029",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 1646.1,
+      "cryptoScore": 0.847
+    },
+    {
+      "pairId": "P030",
       "groundTruth": 1,
       "predictedPositive": 1,
       "bayesianPosterior": 99.3,
       "corroborationStatus": "HIGH_CORROBORATED",
-      "stylometryScore": 0.917,
-      "prnuPce": 1547.4,
+      "stylometryScore": 0.828,
+      "prnuPce": 1267.7,
+      "cryptoScore": 0.93
+    },
+    {
+      "pairId": "P031",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.817,
+      "prnuPce": 916,
+      "cryptoScore": 0.612
+    },
+    {
+      "pairId": "P032",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 940.4,
+      "cryptoScore": 0.76
+    },
+    {
+      "pairId": "P033",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1363.7,
+      "cryptoScore": 0.84
+    },
+    {
+      "pairId": "P034",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1453.5,
+      "cryptoScore": 0.892
+    },
+    {
+      "pairId": "P035",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 924.7,
+      "cryptoScore": 0.777
+    },
+    {
+      "pairId": "P036",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1034,
+      "cryptoScore": 0.814
+    },
+    {
+      "pairId": "P037",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 2020.5,
+      "cryptoScore": 0.763
+    },
+    {
+      "pairId": "P038",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1076.2,
+      "cryptoScore": 0.858
+    },
+    {
+      "pairId": "P039",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 696.3,
+      "cryptoScore": 0.816
+    },
+    {
+      "pairId": "P040",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 2408.5,
+      "cryptoScore": 0.925
+    },
+    {
+      "pairId": "P041",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.825,
+      "prnuPce": -3.2,
+      "cryptoScore": 0.193
+    },
+    {
+      "pairId": "P042",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.5,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 678.6,
+      "cryptoScore": 0.756
+    },
+    {
+      "pairId": "P043",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 1141.3,
+      "cryptoScore": 0.845
+    },
+    {
+      "pairId": "P044",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 1060.4,
+      "cryptoScore": 0.954
+    },
+    {
+      "pairId": "P045",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 676.5,
+      "cryptoScore": 0.871
+    },
+    {
+      "pairId": "P046",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.5,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1023.3,
+      "cryptoScore": 0.78
+    },
+    {
+      "pairId": "P047",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 779.1,
+      "cryptoScore": 0.881
+    },
+    {
+      "pairId": "P048",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 2019,
+      "cryptoScore": 0.977
+    },
+    {
+      "pairId": "P049",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1554.2,
+      "cryptoScore": 0.819
+    },
+    {
+      "pairId": "P050",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.823,
+      "prnuPce": 0,
+      "cryptoScore": 0.153
+    },
+    {
+      "pairId": "P051",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.825,
+      "prnuPce": 1133,
+      "cryptoScore": 0.739
+    },
+    {
+      "pairId": "P052",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.836,
+      "prnuPce": 2112.3,
+      "cryptoScore": 0.851
+    },
+    {
+      "pairId": "P053",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.81,
+      "prnuPce": 1149.8,
+      "cryptoScore": 0.736
+    },
+    {
+      "pairId": "P054",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 710.5,
+      "cryptoScore": 0.918
+    },
+    {
+      "pairId": "P055",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 2320.5,
+      "cryptoScore": 0.855
+    },
+    {
+      "pairId": "P056",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.815,
+      "prnuPce": 4.4,
+      "cryptoScore": 0.124
+    },
+    {
+      "pairId": "P057",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 2541,
+      "cryptoScore": 0.812
+    },
+    {
+      "pairId": "P058",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.817,
+      "prnuPce": 1227.6,
+      "cryptoScore": 0.791
+    },
+    {
+      "pairId": "P059",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.838,
+      "prnuPce": 637.8,
+      "cryptoScore": 0.825
+    },
+    {
+      "pairId": "P060",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 1042.1,
+      "cryptoScore": 0.726
+    },
+    {
+      "pairId": "P061",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.813,
+      "prnuPce": 3798,
+      "cryptoScore": 0.831
+    },
+    {
+      "pairId": "P062",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1207.1,
+      "cryptoScore": 0.771
+    },
+    {
+      "pairId": "P063",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 2396.1,
+      "cryptoScore": 0.929
+    },
+    {
+      "pairId": "P064",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 1422.1,
+      "cryptoScore": 0.916
+    },
+    {
+      "pairId": "P065",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 913.3,
+      "cryptoScore": 0.835
+    },
+    {
+      "pairId": "P066",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.836,
+      "prnuPce": 1014.9,
+      "cryptoScore": 0.658
+    },
+    {
+      "pairId": "P067",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.836,
+      "prnuPce": 4440.3,
+      "cryptoScore": 0.874
+    },
+    {
+      "pairId": "P068",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 2668.4,
+      "cryptoScore": 0.789
+    },
+    {
+      "pairId": "P069",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.823,
+      "prnuPce": 712.8,
+      "cryptoScore": 0.856
+    },
+    {
+      "pairId": "P070",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.81,
+      "prnuPce": 1418.2,
+      "cryptoScore": 0.887
+    },
+    {
+      "pairId": "P071",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.81,
+      "prnuPce": 1231.8,
+      "cryptoScore": 0.833
+    },
+    {
+      "pairId": "P072",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.833,
+      "prnuPce": 539.9,
+      "cryptoScore": 0.728
+    },
+    {
+      "pairId": "P073",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 1818.3,
+      "cryptoScore": 0.81
+    },
+    {
+      "pairId": "P074",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1222.8,
+      "cryptoScore": 0.8
+    },
+    {
+      "pairId": "P075",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1040.2,
+      "cryptoScore": 0.849
+    },
+    {
+      "pairId": "P076",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.81,
+      "prnuPce": 2191.7,
+      "cryptoScore": 0.764
+    },
+    {
+      "pairId": "P077",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1201.2,
+      "cryptoScore": 0.863
+    },
+    {
+      "pairId": "P078",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 2222.9,
+      "cryptoScore": 0.869
+    },
+    {
+      "pairId": "P079",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 613,
+      "cryptoScore": 0.943
+    },
+    {
+      "pairId": "P080",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.822,
+      "prnuPce": 927.1,
+      "cryptoScore": 0.864
+    },
+    {
+      "pairId": "P081",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.823,
+      "prnuPce": 1151.2,
+      "cryptoScore": 0.734
+    },
+    {
+      "pairId": "P082",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1149.8,
+      "cryptoScore": 0.977
+    },
+    {
+      "pairId": "P083",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 682.9,
+      "cryptoScore": 0.869
+    },
+    {
+      "pairId": "P084",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.813,
+      "prnuPce": 6240.8,
+      "cryptoScore": 0.759
+    },
+    {
+      "pairId": "P085",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.5,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 618.7,
+      "cryptoScore": 0.738
+    },
+    {
+      "pairId": "P086",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.817,
+      "prnuPce": 1426.9,
+      "cryptoScore": 0.868
+    },
+    {
+      "pairId": "P087",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.82,
+      "prnuPce": 1316.5,
+      "cryptoScore": 0.769
+    },
+    {
+      "pairId": "P088",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 925.3,
+      "cryptoScore": 0.924
+    },
+    {
+      "pairId": "P089",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 712,
+      "cryptoScore": 0.778
+    },
+    {
+      "pairId": "P090",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 999.7,
+      "cryptoScore": 0.892
+    },
+    {
+      "pairId": "P091",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1141.6,
+      "cryptoScore": 0.916
+    },
+    {
+      "pairId": "P092",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.806,
+      "prnuPce": 1956.1,
+      "cryptoScore": 0.857
+    },
+    {
+      "pairId": "P093",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.804,
+      "prnuPce": 2146.9,
+      "cryptoScore": 0.911
+    },
+    {
+      "pairId": "P094",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 692.9,
+      "cryptoScore": 0.741
+    },
+    {
+      "pairId": "P095",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 1304.4,
+      "cryptoScore": 0.785
+    },
+    {
+      "pairId": "P096",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 1402,
+      "cryptoScore": 0.74
+    },
+    {
+      "pairId": "P097",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.805,
+      "prnuPce": 1927.7,
+      "cryptoScore": 0.705
+    },
+    {
+      "pairId": "P098",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.82,
+      "prnuPce": -1,
+      "cryptoScore": 0.13
+    },
+    {
+      "pairId": "P099",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 2564.3,
+      "cryptoScore": 0.816
+    },
+    {
+      "pairId": "P100",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 915,
+      "cryptoScore": 0.917
+    },
+    {
+      "pairId": "P101",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 1461.8,
+      "cryptoScore": 0.78
+    },
+    {
+      "pairId": "P102",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.83,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.195
+    },
+    {
+      "pairId": "P103",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1232.8,
+      "cryptoScore": 0.907
+    },
+    {
+      "pairId": "P104",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 396.2,
+      "cryptoScore": 0.84
+    },
+    {
+      "pairId": "P105",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1585.8,
+      "cryptoScore": 0.924
+    },
+    {
+      "pairId": "P106",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.5,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 965.5,
+      "cryptoScore": 0.608
+    },
+    {
+      "pairId": "P107",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.6,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.865,
+      "prnuPce": -1.1,
+      "cryptoScore": 0.123
+    },
+    {
+      "pairId": "P108",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 1125.1,
+      "cryptoScore": 0.978
+    },
+    {
+      "pairId": "P109",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.811,
+      "prnuPce": 990.1,
+      "cryptoScore": 0.761
+    },
+    {
+      "pairId": "P110",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 827.7,
+      "cryptoScore": 0.807
+    },
+    {
+      "pairId": "P111",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 1665.9,
+      "cryptoScore": 0.902
+    },
+    {
+      "pairId": "P112",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1195.9,
+      "cryptoScore": 0.804
+    },
+    {
+      "pairId": "P113",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 741.9,
       "cryptoScore": 0.946
     },
     {
-      "pairId": "P2",
+      "pairId": "P114",
       "groundTruth": 1,
       "predictedPositive": 1,
-      "bayesianPosterior": 99.1,
+      "bayesianPosterior": 98.5,
       "corroborationStatus": "HIGH_CORROBORATED",
-      "stylometryScore": 0.913,
-      "prnuPce": 956.5,
-      "cryptoScore": 0.866
+      "stylometryScore": 0.819,
+      "prnuPce": 1380.7,
+      "cryptoScore": 0.781
     },
     {
-      "pairId": "P3",
+      "pairId": "P115",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 470,
+      "cryptoScore": 0.965
+    },
+    {
+      "pairId": "P116",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.806,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.119
+    },
+    {
+      "pairId": "P117",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 1093.6,
+      "cryptoScore": 0.899
+    },
+    {
+      "pairId": "P118",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1522.9,
+      "cryptoScore": 0.86
+    },
+    {
+      "pairId": "P119",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 2154,
+      "cryptoScore": 0.74
+    },
+    {
+      "pairId": "P120",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 1167.7,
+      "cryptoScore": 0.615
+    },
+    {
+      "pairId": "P121",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 928,
+      "cryptoScore": 0.92
+    },
+    {
+      "pairId": "P122",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1218.2,
+      "cryptoScore": 0.947
+    },
+    {
+      "pairId": "P123",
       "groundTruth": 1,
       "predictedPositive": 1,
       "bayesianPosterior": 99.1,
       "corroborationStatus": "HIGH_CORROBORATED",
-      "stylometryScore": 0.849,
-      "prnuPce": 547.4,
+      "stylometryScore": 0.817,
+      "prnuPce": 828.1,
+      "cryptoScore": 0.957
+    },
+    {
+      "pairId": "P124",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1619.1,
+      "cryptoScore": 0.852
+    },
+    {
+      "pairId": "P125",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 2851.4,
+      "cryptoScore": 0.758
+    },
+    {
+      "pairId": "P126",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 1702.3,
+      "cryptoScore": 0.929
+    },
+    {
+      "pairId": "P127",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.823,
+      "prnuPce": 4288.8,
+      "cryptoScore": 0.769
+    },
+    {
+      "pairId": "P128",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1232.6,
+      "cryptoScore": 0.75
+    },
+    {
+      "pairId": "P129",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.856,
+      "prnuPce": 2.2,
+      "cryptoScore": 0.141
+    },
+    {
+      "pairId": "P130",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.835,
+      "prnuPce": 928.8,
+      "cryptoScore": 0.807
+    },
+    {
+      "pairId": "P131",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 959.9,
+      "cryptoScore": 0.829
+    },
+    {
+      "pairId": "P132",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 2091.3,
+      "cryptoScore": 0.76
+    },
+    {
+      "pairId": "P133",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.83,
+      "prnuPce": 3286.9,
+      "cryptoScore": 0.74
+    },
+    {
+      "pairId": "P134",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.814,
+      "prnuPce": 778.2,
+      "cryptoScore": 0.877
+    },
+    {
+      "pairId": "P135",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 682.5,
+      "cryptoScore": 0.826
+    },
+    {
+      "pairId": "P136",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1052.5,
+      "cryptoScore": 0.78
+    },
+    {
+      "pairId": "P137",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.835,
+      "prnuPce": 582.3,
+      "cryptoScore": 0.864
+    },
+    {
+      "pairId": "P138",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1361.1,
+      "cryptoScore": 0.774
+    },
+    {
+      "pairId": "P139",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 702.6,
+      "cryptoScore": 0.84
+    },
+    {
+      "pairId": "P140",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 844,
+      "cryptoScore": 0.886
+    },
+    {
+      "pairId": "P141",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.806,
+      "prnuPce": 4606.6,
+      "cryptoScore": 0.842
+    },
+    {
+      "pairId": "P142",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1473.5,
+      "cryptoScore": 0.904
+    },
+    {
+      "pairId": "P143",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 1769.9,
+      "cryptoScore": 0.792
+    },
+    {
+      "pairId": "P144",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 1164.4,
+      "cryptoScore": 0.786
+    },
+    {
+      "pairId": "P145",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 729,
+      "cryptoScore": 0.832
+    },
+    {
+      "pairId": "P146",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 851.5,
+      "cryptoScore": 0.824
+    },
+    {
+      "pairId": "P147",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.818,
+      "prnuPce": 1067.8,
+      "cryptoScore": 0.938
+    },
+    {
+      "pairId": "P148",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.819,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.138
+    },
+    {
+      "pairId": "P149",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 2662.7,
+      "cryptoScore": 0.886
+    },
+    {
+      "pairId": "P150",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.833,
+      "prnuPce": 626.3,
+      "cryptoScore": 0.738
+    },
+    {
+      "pairId": "P151",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 899.6,
+      "cryptoScore": 0.891
+    },
+    {
+      "pairId": "P152",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1144.7,
+      "cryptoScore": 0.785
+    },
+    {
+      "pairId": "P153",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 4713.9,
+      "cryptoScore": 0.748
+    },
+    {
+      "pairId": "P154",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 603.4,
+      "cryptoScore": 0.904
+    },
+    {
+      "pairId": "P155",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.822,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.121
+    },
+    {
+      "pairId": "P156",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 757.1,
+      "cryptoScore": 0.949
+    },
+    {
+      "pairId": "P157",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 646,
+      "cryptoScore": 0.767
+    },
+    {
+      "pairId": "P158",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 835.7,
+      "cryptoScore": 0.869
+    },
+    {
+      "pairId": "P159",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.822,
+      "prnuPce": 3891.5,
+      "cryptoScore": 0.839
+    },
+    {
+      "pairId": "P160",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.83,
+      "prnuPce": 1269.9,
+      "cryptoScore": 0.756
+    },
+    {
+      "pairId": "P161",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1041.6,
+      "cryptoScore": 0.917
+    },
+    {
+      "pairId": "P162",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 617.3,
+      "cryptoScore": 0.852
+    },
+    {
+      "pairId": "P163",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 543.7,
+      "cryptoScore": 0.839
+    },
+    {
+      "pairId": "P164",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 2079.5,
+      "cryptoScore": 0.645
+    },
+    {
+      "pairId": "P165",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.815,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.193
+    },
+    {
+      "pairId": "P166",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 981.6,
+      "cryptoScore": 0.767
+    },
+    {
+      "pairId": "P167",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 1185.2,
+      "cryptoScore": 0.909
+    },
+    {
+      "pairId": "P168",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 717.4,
+      "cryptoScore": 0.857
+    },
+    {
+      "pairId": "P169",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 1534,
+      "cryptoScore": 0.907
+    },
+    {
+      "pairId": "P170",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1132.1,
+      "cryptoScore": 0.835
+    },
+    {
+      "pairId": "P171",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 1124.2,
+      "cryptoScore": 0.836
+    },
+    {
+      "pairId": "P172",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1958.6,
+      "cryptoScore": 0.924
+    },
+    {
+      "pairId": "P173",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 664.6,
       "cryptoScore": 0.896
     },
     {
-      "pairId": "N1",
+      "pairId": "P174",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.806,
+      "prnuPce": 2543.8,
+      "cryptoScore": 0.828
+    },
+    {
+      "pairId": "P175",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 510.5,
+      "cryptoScore": 0.779
+    },
+    {
+      "pairId": "P176",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 804.2,
+      "cryptoScore": 0.813
+    },
+    {
+      "pairId": "P177",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 440.2,
+      "cryptoScore": 0.94
+    },
+    {
+      "pairId": "P178",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.817,
+      "prnuPce": 1812.8,
+      "cryptoScore": 0.813
+    },
+    {
+      "pairId": "P179",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1070.5,
+      "cryptoScore": 0.771
+    },
+    {
+      "pairId": "P180",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 1530.9,
+      "cryptoScore": 0.863
+    },
+    {
+      "pairId": "P181",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 2277.6,
+      "cryptoScore": 0.82
+    },
+    {
+      "pairId": "P182",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 619.2,
+      "cryptoScore": 0.8
+    },
+    {
+      "pairId": "P183",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.835,
+      "prnuPce": 1611.3,
+      "cryptoScore": 0.725
+    },
+    {
+      "pairId": "P184",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 525.7,
+      "cryptoScore": 0.892
+    },
+    {
+      "pairId": "P185",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 1469.7,
+      "cryptoScore": 0.761
+    },
+    {
+      "pairId": "P186",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.83,
+      "prnuPce": 400.8,
+      "cryptoScore": 0.814
+    },
+    {
+      "pairId": "P187",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 844.6,
+      "cryptoScore": 0.841
+    },
+    {
+      "pairId": "P188",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1151.3,
+      "cryptoScore": 0.874
+    },
+    {
+      "pairId": "P189",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 1307.7,
+      "cryptoScore": 0.938
+    },
+    {
+      "pairId": "P190",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.862,
+      "prnuPce": 1382.3,
+      "cryptoScore": 0.818
+    },
+    {
+      "pairId": "P191",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 413.7,
+      "cryptoScore": 0.63
+    },
+    {
+      "pairId": "P192",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 4363.7,
+      "cryptoScore": 0.925
+    },
+    {
+      "pairId": "P193",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.826,
+      "prnuPce": 1647.8,
+      "cryptoScore": 0.676
+    },
+    {
+      "pairId": "P194",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 1011.6,
+      "cryptoScore": 0.863
+    },
+    {
+      "pairId": "P195",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1021.1,
+      "cryptoScore": 0.798
+    },
+    {
+      "pairId": "P196",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1544.1,
+      "cryptoScore": 0.843
+    },
+    {
+      "pairId": "P197",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 1235.3,
+      "cryptoScore": 0.806
+    },
+    {
+      "pairId": "P198",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.813,
+      "prnuPce": 1560.8,
+      "cryptoScore": 0.847
+    },
+    {
+      "pairId": "P199",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.815,
+      "prnuPce": 1541.6,
+      "cryptoScore": 0.818
+    },
+    {
+      "pairId": "P200",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.6,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.824,
+      "prnuPce": 1874.1,
+      "cryptoScore": 0.775
+    },
+    {
+      "pairId": "P201",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 954.9,
+      "cryptoScore": 0.793
+    },
+    {
+      "pairId": "P202",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 426,
+      "cryptoScore": 0.873
+    },
+    {
+      "pairId": "P203",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1655.3,
+      "cryptoScore": 0.785
+    },
+    {
+      "pairId": "P204",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.822,
+      "prnuPce": 678.6,
+      "cryptoScore": 0.772
+    },
+    {
+      "pairId": "P205",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 869.6,
+      "cryptoScore": 0.876
+    },
+    {
+      "pairId": "P206",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1213.1,
+      "cryptoScore": 0.773
+    },
+    {
+      "pairId": "P207",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 2668.8,
+      "cryptoScore": 0.777
+    },
+    {
+      "pairId": "P208",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.836,
+      "prnuPce": 1036,
+      "cryptoScore": 0.914
+    },
+    {
+      "pairId": "P209",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 680.5,
+      "cryptoScore": 0.812
+    },
+    {
+      "pairId": "P210",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.835,
+      "prnuPce": 406,
+      "cryptoScore": 0.817
+    },
+    {
+      "pairId": "P211",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 2518.6,
+      "cryptoScore": 0.861
+    },
+    {
+      "pairId": "P212",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.828,
+      "prnuPce": 769.3,
+      "cryptoScore": 0.616
+    },
+    {
+      "pairId": "P213",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.822,
+      "prnuPce": 727.4,
+      "cryptoScore": 0.87
+    },
+    {
+      "pairId": "P214",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.82,
+      "prnuPce": 909.7,
+      "cryptoScore": 0.819
+    },
+    {
+      "pairId": "P215",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 1615.3,
+      "cryptoScore": 0.787
+    },
+    {
+      "pairId": "P216",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.84,
+      "prnuPce": 574.6,
+      "cryptoScore": 0.827
+    },
+    {
+      "pairId": "P217",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.83,
+      "prnuPce": 1681.7,
+      "cryptoScore": 0.774
+    },
+    {
+      "pairId": "P218",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.81,
+      "prnuPce": 851.2,
+      "cryptoScore": 0.974
+    },
+    {
+      "pairId": "P219",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 1005.1,
+      "cryptoScore": 0.909
+    },
+    {
+      "pairId": "P220",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.82,
+      "prnuPce": 595.6,
+      "cryptoScore": 0.891
+    },
+    {
+      "pairId": "P221",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1111.9,
+      "cryptoScore": 0.785
+    },
+    {
+      "pairId": "P222",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 5206.7,
+      "cryptoScore": 0.906
+    },
+    {
+      "pairId": "P223",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.827,
+      "prnuPce": 495.5,
+      "cryptoScore": 0.93
+    },
+    {
+      "pairId": "P224",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 667,
+      "cryptoScore": 0.976
+    },
+    {
+      "pairId": "P225",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 684.7,
+      "cryptoScore": 0.688
+    },
+    {
+      "pairId": "P226",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 1113,
+      "cryptoScore": 0.878
+    },
+    {
+      "pairId": "P227",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 807.7,
+      "cryptoScore": 0.888
+    },
+    {
+      "pairId": "P228",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.817,
+      "prnuPce": 388.8,
+      "cryptoScore": 0.761
+    },
+    {
+      "pairId": "P229",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 656.2,
+      "cryptoScore": 0.73
+    },
+    {
+      "pairId": "P230",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 920.2,
+      "cryptoScore": 0.804
+    },
+    {
+      "pairId": "P231",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1066.5,
+      "cryptoScore": 0.781
+    },
+    {
+      "pairId": "P232",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 97.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.822,
+      "prnuPce": 1088.2,
+      "cryptoScore": 0.626
+    },
+    {
+      "pairId": "P233",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 896.5,
+      "cryptoScore": 0.835
+    },
+    {
+      "pairId": "P234",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1000.9,
+      "cryptoScore": 0.73
+    },
+    {
+      "pairId": "P235",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 889.5,
+      "cryptoScore": 0.972
+    },
+    {
+      "pairId": "P236",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.859,
+      "prnuPce": 750.1,
+      "cryptoScore": 0.877
+    },
+    {
+      "pairId": "P237",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.9,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 1060.3,
+      "cryptoScore": 0.787
+    },
+    {
+      "pairId": "P238",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.82,
+      "prnuPce": 3263.7,
+      "cryptoScore": 0.938
+    },
+    {
+      "pairId": "P239",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.847,
+      "prnuPce": 832.5,
+      "cryptoScore": 0.93
+    },
+    {
+      "pairId": "P240",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.853,
+      "prnuPce": 678.5,
+      "cryptoScore": 0.767
+    },
+    {
+      "pairId": "P241",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.865,
+      "prnuPce": 984.1,
+      "cryptoScore": 0.882
+    },
+    {
+      "pairId": "P242",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.831,
+      "prnuPce": 2179.9,
+      "cryptoScore": 0.898
+    },
+    {
+      "pairId": "P243",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.8,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.805,
+      "prnuPce": 1378.8,
+      "cryptoScore": 0.801
+    },
+    {
+      "pairId": "P244",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.856,
+      "prnuPce": 360.7,
+      "cryptoScore": 0.843
+    },
+    {
+      "pairId": "P245",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.3,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.816,
+      "prnuPce": 2612.8,
+      "cryptoScore": 0.907
+    },
+    {
+      "pairId": "P246",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.1,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.829,
+      "prnuPce": 622.6,
+      "cryptoScore": 0.85
+    },
+    {
+      "pairId": "P247",
+      "groundTruth": 1,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.836,
+      "prnuPce": -1,
+      "cryptoScore": 0.133
+    },
+    {
+      "pairId": "P248",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 98.7,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.825,
+      "prnuPce": 673,
+      "cryptoScore": 0.787
+    },
+    {
+      "pairId": "P249",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.2,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.819,
+      "prnuPce": 977.1,
+      "cryptoScore": 0.926
+    },
+    {
+      "pairId": "P250",
+      "groundTruth": 1,
+      "predictedPositive": 1,
+      "bayesianPosterior": 99.4,
+      "corroborationStatus": "HIGH_CORROBORATED",
+      "stylometryScore": 0.832,
+      "prnuPce": 944.3,
+      "cryptoScore": 0.976
+    },
+    {
+      "pairId": "N001",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 2.2,
+      "cryptoScore": 0.075
+    },
+    {
+      "pairId": "N002",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.549,
+      "prnuPce": -3.8,
+      "cryptoScore": 0.72
+    },
+    {
+      "pairId": "N003",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.593,
+      "prnuPce": -5,
+      "cryptoScore": 0.096
+    },
+    {
+      "pairId": "N004",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.566,
+      "prnuPce": -1.7,
+      "cryptoScore": 0.088
+    },
+    {
+      "pairId": "N005",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.53,
+      "prnuPce": 1,
+      "cryptoScore": 0.084
+    },
+    {
+      "pairId": "N006",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.078
+    },
+    {
+      "pairId": "N007",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.518,
+      "prnuPce": -0.6,
+      "cryptoScore": 0.701
+    },
+    {
+      "pairId": "N008",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.519,
+      "prnuPce": -1.3,
+      "cryptoScore": 0.115
+    },
+    {
+      "pairId": "N009",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.546,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.076
+    },
+    {
+      "pairId": "N010",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.563,
+      "prnuPce": -3.6,
+      "cryptoScore": 0.133
+    },
+    {
+      "pairId": "N011",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": 0.7,
+      "cryptoScore": 0.109
+    },
+    {
+      "pairId": "N012",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 12.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.609,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.632
+    },
+    {
+      "pairId": "N013",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.545,
+      "prnuPce": 0,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N014",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.516,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N015",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.606,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.06
+    },
+    {
+      "pairId": "N016",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.072
+    },
+    {
+      "pairId": "N017",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.563,
+      "prnuPce": 0,
+      "cryptoScore": 0.606
+    },
+    {
+      "pairId": "N018",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.586,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.064
+    },
+    {
+      "pairId": "N019",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.544,
+      "prnuPce": 0,
+      "cryptoScore": 0.083
+    },
+    {
+      "pairId": "N020",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.512,
+      "prnuPce": 0,
+      "cryptoScore": 0.067
+    },
+    {
+      "pairId": "N021",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.188
+    },
+    {
+      "pairId": "N022",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.573,
+      "prnuPce": 1.9,
+      "cryptoScore": 0.724
+    },
+    {
+      "pairId": "N023",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.527,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N024",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": 2.9,
+      "cryptoScore": 0.141
+    },
+    {
+      "pairId": "N025",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.57,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.147
+    },
+    {
+      "pairId": "N026",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.089
+    },
+    {
+      "pairId": "N027",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.6,
+      "prnuPce": 9.1,
+      "cryptoScore": 0.613
+    },
+    {
+      "pairId": "N028",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.561,
+      "prnuPce": 0,
+      "cryptoScore": 0.096
+    },
+    {
+      "pairId": "N029",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.535,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.134
+    },
+    {
+      "pairId": "N030",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.567,
+      "prnuPce": -1,
+      "cryptoScore": 0.134
+    },
+    {
+      "pairId": "N031",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": 0,
+      "cryptoScore": 0.104
+    },
+    {
+      "pairId": "N032",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.577,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.706
+    },
+    {
+      "pairId": "N033",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.593,
+      "prnuPce": 0,
+      "cryptoScore": 0.078
+    },
+    {
+      "pairId": "N034",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.571,
+      "prnuPce": 0,
+      "cryptoScore": 0.184
+    },
+    {
+      "pairId": "N035",
       "groundTruth": 0,
       "predictedPositive": 0,
       "bayesianPosterior": 2.3,
       "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
-      "stylometryScore": 0.571,
-      "prnuPce": 0.7,
-      "cryptoScore": 0.146
+      "stylometryScore": 0.573,
+      "prnuPce": 1,
+      "cryptoScore": 0.104
     },
     {
-      "pairId": "N2",
+      "pairId": "N036",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0.4,
+      "cryptoScore": 0.188
+    },
+    {
+      "pairId": "N037",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.563,
+      "prnuPce": -1.9,
+      "cryptoScore": 0.615
+    },
+    {
+      "pairId": "N038",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.582,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.084
+    },
+    {
+      "pairId": "N039",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.1
+    },
+    {
+      "pairId": "N040",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.6,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.564,
+      "prnuPce": 14.3,
+      "cryptoScore": 0.163
+    },
+    {
+      "pairId": "N041",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": -1.3,
+      "cryptoScore": 0.103
+    },
+    {
+      "pairId": "N042",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.591,
+      "prnuPce": -0.6,
+      "cryptoScore": 0.725
+    },
+    {
+      "pairId": "N043",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.544,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.101
+    },
+    {
+      "pairId": "N044",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.547,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.193
+    },
+    {
+      "pairId": "N045",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.601,
+      "prnuPce": -1.4,
+      "cryptoScore": 0.086
+    },
+    {
+      "pairId": "N046",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.176
+    },
+    {
+      "pairId": "N047",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.512,
+      "prnuPce": -1.9,
+      "cryptoScore": 0.688
+    },
+    {
+      "pairId": "N048",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.601,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.177
+    },
+    {
+      "pairId": "N049",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.546,
+      "prnuPce": -4.2,
+      "cryptoScore": 0.135
+    },
+    {
+      "pairId": "N050",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.543,
+      "prnuPce": 0,
+      "cryptoScore": 0.101
+    },
+    {
+      "pairId": "N051",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.152
+    },
+    {
+      "pairId": "N052",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.566,
+      "prnuPce": 0,
+      "cryptoScore": 0.676
+    },
+    {
+      "pairId": "N053",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.511,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.088
+    },
+    {
+      "pairId": "N054",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.607,
+      "prnuPce": 1.5,
+      "cryptoScore": 0.083
+    },
+    {
+      "pairId": "N055",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.543,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.147
+    },
+    {
+      "pairId": "N056",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": 2.3,
+      "cryptoScore": 0.074
+    },
+    {
+      "pairId": "N057",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.594,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.706
+    },
+    {
+      "pairId": "N058",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.537,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.094
+    },
+    {
+      "pairId": "N059",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.538,
+      "prnuPce": 0,
+      "cryptoScore": 0.155
+    },
+    {
+      "pairId": "N060",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.55,
+      "prnuPce": -8.2,
+      "cryptoScore": 0.117
+    },
+    {
+      "pairId": "N061",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": 0,
+      "cryptoScore": 0.087
+    },
+    {
+      "pairId": "N062",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.535,
+      "prnuPce": 0.4,
+      "cryptoScore": 0.637
+    },
+    {
+      "pairId": "N063",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.636,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.129
+    },
+    {
+      "pairId": "N064",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.582,
+      "prnuPce": -0.8,
+      "cryptoScore": 0.067
+    },
+    {
+      "pairId": "N065",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.549,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.135
+    },
+    {
+      "pairId": "N066",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": 6.9,
+      "cryptoScore": 0.064
+    },
+    {
+      "pairId": "N067",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.544,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.712
+    },
+    {
+      "pairId": "N068",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.523,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.061
+    },
+    {
+      "pairId": "N069",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.594,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.064
+    },
+    {
+      "pairId": "N070",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.548,
+      "prnuPce": 1.1,
+      "cryptoScore": 0.091
+    },
+    {
+      "pairId": "N071",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0,
+      "cryptoScore": 0.115
+    },
+    {
+      "pairId": "N072",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.575,
+      "prnuPce": 2.6,
+      "cryptoScore": 0.643
+    },
+    {
+      "pairId": "N073",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.549,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.095
+    },
+    {
+      "pairId": "N074",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.525,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N075",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.569,
+      "prnuPce": 0.9,
+      "cryptoScore": 0.082
+    },
+    {
+      "pairId": "N076",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0,
+      "cryptoScore": 0.193
+    },
+    {
+      "pairId": "N077",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.512,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.61
+    },
+    {
+      "pairId": "N078",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.584,
+      "prnuPce": 0,
+      "cryptoScore": 0.059
+    },
+    {
+      "pairId": "N079",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.557,
+      "prnuPce": 0,
+      "cryptoScore": 0.19
+    },
+    {
+      "pairId": "N080",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.555,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.08
+    },
+    {
+      "pairId": "N081",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.06
+    },
+    {
+      "pairId": "N082",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.567,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.568
+    },
+    {
+      "pairId": "N083",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.567,
+      "prnuPce": 1.2,
+      "cryptoScore": 0.106
+    },
+    {
+      "pairId": "N084",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.572,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.158
+    },
+    {
+      "pairId": "N085",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.563,
+      "prnuPce": 0,
+      "cryptoScore": 0.108
+    },
+    {
+      "pairId": "N086",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.075
+    },
+    {
+      "pairId": "N087",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 14,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.613,
+      "prnuPce": 0,
+      "cryptoScore": 0.716
+    },
+    {
+      "pairId": "N088",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.568,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.123
+    },
+    {
+      "pairId": "N089",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.544,
+      "prnuPce": 0,
+      "cryptoScore": 0.138
+    },
+    {
+      "pairId": "N090",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.575,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.1
+    },
+    {
+      "pairId": "N091",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.117
+    },
+    {
+      "pairId": "N092",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.535,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.698
+    },
+    {
+      "pairId": "N093",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.598,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.067
+    },
+    {
+      "pairId": "N094",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.555,
+      "prnuPce": 0,
+      "cryptoScore": 0.089
+    },
+    {
+      "pairId": "N095",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.568,
+      "prnuPce": -0.6,
+      "cryptoScore": 0.087
+    },
+    {
+      "pairId": "N096",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.079
+    },
+    {
+      "pairId": "N097",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.566,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.7
+    },
+    {
+      "pairId": "N098",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.546,
+      "prnuPce": -1.1,
+      "cryptoScore": 0.06
+    },
+    {
+      "pairId": "N099",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.633,
+      "prnuPce": 0,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N100",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.596,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.094
+    },
+    {
+      "pairId": "N101",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.12
+    },
+    {
+      "pairId": "N102",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.6,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.685
+    },
+    {
+      "pairId": "N103",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.561,
+      "prnuPce": 0,
+      "cryptoScore": 0.167
+    },
+    {
+      "pairId": "N104",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.51,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.195
+    },
+    {
+      "pairId": "N105",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.106
+    },
+    {
+      "pairId": "N106",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.191
+    },
+    {
+      "pairId": "N107",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 12.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.566,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.689
+    },
+    {
+      "pairId": "N108",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.62,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.124
+    },
+    {
+      "pairId": "N109",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.527,
+      "prnuPce": 0,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N110",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.53,
+      "prnuPce": -1.1,
+      "cryptoScore": 0.068
+    },
+    {
+      "pairId": "N111",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": 1.5,
+      "cryptoScore": 0.088
+    },
+    {
+      "pairId": "N112",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.566,
+      "prnuPce": 2.1,
+      "cryptoScore": 0.616
+    },
+    {
+      "pairId": "N113",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.524,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N114",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.598,
+      "prnuPce": 0,
+      "cryptoScore": 0.059
+    },
+    {
+      "pairId": "N115",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.581,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.076
+    },
+    {
+      "pairId": "N116",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 0,
+      "cryptoScore": 0.077
+    },
+    {
+      "pairId": "N117",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 12.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.627,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.715
+    },
+    {
+      "pairId": "N118",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.588,
+      "prnuPce": -3.9,
+      "cryptoScore": 0.099
+    },
+    {
+      "pairId": "N119",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.534,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.118
+    },
+    {
+      "pairId": "N120",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.608,
+      "prnuPce": 1,
+      "cryptoScore": 0.087
+    },
+    {
+      "pairId": "N121",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.072
+    },
+    {
+      "pairId": "N122",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.562,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.677
+    },
+    {
+      "pairId": "N123",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.605,
+      "prnuPce": -3.7,
+      "cryptoScore": 0.067
+    },
+    {
+      "pairId": "N124",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.541,
+      "prnuPce": 2.2,
+      "cryptoScore": 0.085
+    },
+    {
+      "pairId": "N125",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.538,
+      "prnuPce": 2,
+      "cryptoScore": 0.06
+    },
+    {
+      "pairId": "N126",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N127",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.577,
+      "prnuPce": 4.6,
+      "cryptoScore": 0.724
+    },
+    {
+      "pairId": "N128",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.511,
+      "prnuPce": -0.6,
+      "cryptoScore": 0.082
+    },
+    {
+      "pairId": "N129",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.61,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.131
+    },
+    {
+      "pairId": "N130",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.554,
+      "prnuPce": -0.9,
+      "cryptoScore": 0.159
+    },
+    {
+      "pairId": "N131",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0.4,
+      "cryptoScore": 0.061
+    },
+    {
+      "pairId": "N132",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 12.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.555,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.75
+    },
+    {
+      "pairId": "N133",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.549,
+      "prnuPce": -3.8,
+      "cryptoScore": 0.189
+    },
+    {
+      "pairId": "N134",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.6,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.555,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.125
+    },
+    {
+      "pairId": "N135",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": -0.9,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N136",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": 0,
+      "cryptoScore": 0.129
+    },
+    {
+      "pairId": "N137",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.534,
+      "prnuPce": 0,
+      "cryptoScore": 0.674
+    },
+    {
+      "pairId": "N138",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.627,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.099
+    },
+    {
+      "pairId": "N139",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.592,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.077
+    },
+    {
+      "pairId": "N140",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.518,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.173
+    },
+    {
+      "pairId": "N141",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.076
+    },
+    {
+      "pairId": "N142",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.564,
+      "prnuPce": -3.2,
+      "cryptoScore": 0.594
+    },
+    {
+      "pairId": "N143",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.519,
+      "prnuPce": -1.7,
+      "cryptoScore": 0.096
+    },
+    {
+      "pairId": "N144",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.586,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.107
+    },
+    {
+      "pairId": "N145",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.544,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.094
+    },
+    {
+      "pairId": "N146",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": -1.2,
+      "cryptoScore": 0.131
+    },
+    {
+      "pairId": "N147",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.612,
+      "prnuPce": 0.9,
+      "cryptoScore": 0.577
+    },
+    {
+      "pairId": "N148",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.549,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.169
+    },
+    {
+      "pairId": "N149",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.592,
+      "prnuPce": 0.7,
+      "cryptoScore": 0.075
+    },
+    {
+      "pairId": "N150",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.609,
+      "prnuPce": 0,
+      "cryptoScore": 0.082
+    },
+    {
+      "pairId": "N151",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": -1.1,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N152",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.528,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.738
+    },
+    {
+      "pairId": "N153",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.575,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.104
+    },
+    {
+      "pairId": "N154",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.555,
+      "prnuPce": 1.5,
+      "cryptoScore": 0.121
+    },
+    {
+      "pairId": "N155",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.522,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.06
+    },
+    {
+      "pairId": "N156",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.106
+    },
+    {
+      "pairId": "N157",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 14,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.577,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.715
+    },
+    {
+      "pairId": "N158",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.544,
+      "prnuPce": 0,
+      "cryptoScore": 0.164
+    },
+    {
+      "pairId": "N159",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.584,
+      "prnuPce": -1.3,
+      "cryptoScore": 0.186
+    },
+    {
+      "pairId": "N160",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": 0,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N161",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 0.4,
+      "cryptoScore": 0.118
+    },
+    {
+      "pairId": "N162",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.61,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.691
+    },
+    {
+      "pairId": "N163",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.552,
+      "prnuPce": 0,
+      "cryptoScore": 0.095
+    },
+    {
+      "pairId": "N164",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.526,
+      "prnuPce": 6.1,
+      "cryptoScore": 0.166
+    },
+    {
+      "pairId": "N165",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.569,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.096
+    },
+    {
+      "pairId": "N166",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.125
+    },
+    {
+      "pairId": "N167",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.554,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.6
+    },
+    {
+      "pairId": "N168",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.587,
+      "prnuPce": -1.4,
+      "cryptoScore": 0.117
+    },
+    {
+      "pairId": "N169",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.538,
+      "prnuPce": 0,
+      "cryptoScore": 0.061
+    },
+    {
+      "pairId": "N170",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.541,
+      "prnuPce": -1.4,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N171",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.197
+    },
+    {
+      "pairId": "N172",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.544,
+      "prnuPce": 3.4,
+      "cryptoScore": 0.713
+    },
+    {
+      "pairId": "N173",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.541,
+      "prnuPce": -4.7,
+      "cryptoScore": 0.081
+    },
+    {
+      "pairId": "N174",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.574,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.072
+    },
+    {
+      "pairId": "N175",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.544,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.061
+    },
+    {
+      "pairId": "N176",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": -2.4,
+      "cryptoScore": 0.062
+    },
+    {
+      "pairId": "N177",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.563,
+      "prnuPce": -2.2,
+      "cryptoScore": 0.698
+    },
+    {
+      "pairId": "N178",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.529,
+      "prnuPce": -0.9,
+      "cryptoScore": 0.084
+    },
+    {
+      "pairId": "N179",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.519,
+      "prnuPce": 0,
+      "cryptoScore": 0.11
+    },
+    {
+      "pairId": "N180",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.613,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.128
+    },
+    {
+      "pairId": "N181",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.103
+    },
+    {
+      "pairId": "N182",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.587,
+      "prnuPce": 1,
+      "cryptoScore": 0.627
+    },
+    {
+      "pairId": "N183",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.591,
+      "prnuPce": -1.2,
+      "cryptoScore": 0.073
+    },
+    {
+      "pairId": "N184",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.544,
+      "prnuPce": 0.4,
+      "cryptoScore": 0.077
+    },
+    {
+      "pairId": "N185",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.513,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.138
+    },
+    {
+      "pairId": "N186",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.195
+    },
+    {
+      "pairId": "N187",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.585,
+      "prnuPce": -9.7,
+      "cryptoScore": 0.726
+    },
+    {
+      "pairId": "N188",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.575,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.072
+    },
+    {
+      "pairId": "N189",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.7,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.128
+    },
+    {
+      "pairId": "N190",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.563,
+      "prnuPce": 0,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N191",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": 0.8,
+      "cryptoScore": 0.128
+    },
+    {
+      "pairId": "N192",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.593,
+      "prnuPce": 1.3,
+      "cryptoScore": 0.656
+    },
+    {
+      "pairId": "N193",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.531,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.087
+    },
+    {
+      "pairId": "N194",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.546,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.09
+    },
+    {
+      "pairId": "N195",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.585,
+      "prnuPce": 0,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N196",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.847,
+      "prnuPce": 0,
+      "cryptoScore": 0.118
+    },
+    {
+      "pairId": "N197",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.508,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.613
+    },
+    {
+      "pairId": "N198",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.566,
+      "prnuPce": 0,
+      "cryptoScore": 0.106
+    },
+    {
+      "pairId": "N199",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.561,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N200",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.5,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.52,
+      "prnuPce": 0,
+      "cryptoScore": 0.07
+    },
+    {
+      "pairId": "N201",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.856,
+      "prnuPce": 0.6,
+      "cryptoScore": 0.104
+    },
+    {
+      "pairId": "N202",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 9.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.543,
+      "prnuPce": 0,
+      "cryptoScore": 0.653
+    },
+    {
+      "pairId": "N203",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.551,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.095
+    },
+    {
+      "pairId": "N204",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.631,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.062
+    },
+    {
+      "pairId": "N205",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.54,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.158
+    },
+    {
+      "pairId": "N206",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": -2.4,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N207",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.59,
+      "prnuPce": -1,
+      "cryptoScore": 0.725
+    },
+    {
+      "pairId": "N208",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.529,
+      "prnuPce": 0,
+      "cryptoScore": 0.177
+    },
+    {
+      "pairId": "N209",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.54,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.076
+    },
+    {
+      "pairId": "N210",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.588,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.16
+    },
+    {
+      "pairId": "N211",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": 0.7,
+      "cryptoScore": 0.081
+    },
+    {
+      "pairId": "N212",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.573,
+      "prnuPce": 0.7,
+      "cryptoScore": 0.651
+    },
+    {
+      "pairId": "N213",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.593,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.082
+    },
+    {
+      "pairId": "N214",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.563,
+      "prnuPce": 2.1,
+      "cryptoScore": 0.199
+    },
+    {
+      "pairId": "N215",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.577,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.064
+    },
+    {
+      "pairId": "N216",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.106
+    },
+    {
+      "pairId": "N217",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.552,
+      "prnuPce": 0.2,
+      "cryptoScore": 0.671
+    },
+    {
+      "pairId": "N218",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.577,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.187
+    },
+    {
+      "pairId": "N219",
       "groundTruth": 0,
       "predictedPositive": 0,
       "bayesianPosterior": 1.6,
       "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
-      "stylometryScore": 0.498,
-      "prnuPce": -0.1,
+      "stylometryScore": 0.575,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.079
+    },
+    {
+      "pairId": "N220",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.6,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.576,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.062
+    },
+    {
+      "pairId": "N221",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": -1.4,
       "cryptoScore": 0.09
     },
     {
-      "pairId": "N3",
+      "pairId": "N222",
       "groundTruth": 0,
       "predictedPositive": 0,
-      "bayesianPosterior": 1.7,
+      "bayesianPosterior": 8.9,
       "corroborationStatus": "INSUFFICIENT",
-      "stylometryScore": 0.42,
-      "prnuPce": -1.4,
-      "cryptoScore": 0.07
+      "stylometryScore": 0.572,
+      "prnuPce": 1.2,
+      "cryptoScore": 0.596
+    },
+    {
+      "pairId": "N223",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.551,
+      "prnuPce": -1.7,
+      "cryptoScore": 0.099
+    },
+    {
+      "pairId": "N224",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.537,
+      "prnuPce": 1.1,
+      "cryptoScore": 0.061
+    },
+    {
+      "pairId": "N225",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.6,
+      "prnuPce": 0.5,
+      "cryptoScore": 0.078
+    },
+    {
+      "pairId": "N226",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": -2.3,
+      "cryptoScore": 0.103
+    },
+    {
+      "pairId": "N227",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.542,
+      "prnuPce": -0.4,
+      "cryptoScore": 0.624
+    },
+    {
+      "pairId": "N228",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.588,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.091
+    },
+    {
+      "pairId": "N229",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.536,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.123
+    },
+    {
+      "pairId": "N230",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.582,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.145
+    },
+    {
+      "pairId": "N231",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.862,
+      "prnuPce": -0.6,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N232",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 13.8,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.555,
+      "prnuPce": -0.3,
+      "cryptoScore": 0.678
+    },
+    {
+      "pairId": "N233",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 4.3,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.508,
+      "prnuPce": 4.4,
+      "cryptoScore": 0.069
+    },
+    {
+      "pairId": "N234",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.4,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.586,
+      "prnuPce": 0.3,
+      "cryptoScore": 0.104
+    },
+    {
+      "pairId": "N235",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.572,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.127
+    },
+    {
+      "pairId": "N236",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.865,
+      "prnuPce": -3.1,
+      "cryptoScore": 0.072
+    },
+    {
+      "pairId": "N237",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 11.4,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.605,
+      "prnuPce": 1.7,
+      "cryptoScore": 0.701
+    },
+    {
+      "pairId": "N238",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.516,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.075
+    },
+    {
+      "pairId": "N239",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 1.9,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.535,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.063
+    },
+    {
+      "pairId": "N240",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.593,
+      "prnuPce": 1.4,
+      "cryptoScore": 0.067
+    },
+    {
+      "pairId": "N241",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 5.2,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.853,
+      "prnuPce": 0,
+      "cryptoScore": 0.092
+    },
+    {
+      "pairId": "N242",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 8.1,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.491,
+      "prnuPce": -0.1,
+      "cryptoScore": 0.646
+    },
+    {
+      "pairId": "N243",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.6,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.604,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.064
+    },
+    {
+      "pairId": "N244",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 3.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.555,
+      "prnuPce": 0.1,
+      "cryptoScore": 0.092
+    },
+    {
+      "pairId": "N245",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.2,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.605,
+      "prnuPce": -1.3,
+      "cryptoScore": 0.065
+    },
+    {
+      "pairId": "N246",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 10.7,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.859,
+      "prnuPce": 0,
+      "cryptoScore": 0.171
+    },
+    {
+      "pairId": "N247",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 7.9,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.54,
+      "prnuPce": -1.1,
+      "cryptoScore": 0.578
+    },
+    {
+      "pairId": "N248",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 6.5,
+      "corroborationStatus": "INSUFFICIENT",
+      "stylometryScore": 0.533,
+      "prnuPce": 1,
+      "cryptoScore": 0.113
+    },
+    {
+      "pairId": "N249",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.1,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.593,
+      "prnuPce": -0.5,
+      "cryptoScore": 0.088
+    },
+    {
+      "pairId": "N250",
+      "groundTruth": 0,
+      "predictedPositive": 0,
+      "bayesianPosterior": 2.8,
+      "corroborationStatus": "SINGLE_SIGNAL_CAPPED",
+      "stylometryScore": 0.548,
+      "prnuPce": -0.2,
+      "cryptoScore": 0.107
     }
   ]
 }

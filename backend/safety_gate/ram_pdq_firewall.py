@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import io
+import logging
+import os
 from dataclasses import dataclass
 from typing import Iterable, Optional
+
+logger = logging.getLogger(__name__)
 
 try:
     import numpy as np
@@ -49,7 +53,19 @@ def compute_pdq_hex_in_ram(media_bytes: bytes) -> str:
             hash_vec, _quality = pdqhash.compute(rgb)
             bits = "".join("1" if int(b) else "0" for b in hash_vec)
             return f"{int(bits, 2):064x}"
-        # Deterministic 256-bit fallback digest only when native pdqhash wheel is absent
+
+        env = os.environ.get("GHOSTPRINT_ENV", "production").strip()
+        if env != "unit_test_no_media":
+            raise RuntimeError(
+                "FATAL: Native Meta PDQ library missing — refusing to ingest media without perceptual safety filter"
+            )
+
+        logger.warning(
+            "========================================================================\n"
+            "WARNING: GHOSTPRINT_ENV=unit_test_no_media — native pdqhash wheel missing.\n"
+            "Falling back to SHA-256 digest. NEVER USE THIS MODE IN PRODUCTION.\n"
+            "========================================================================"
+        )
         return hashlib.sha256(stream.getvalue()).hexdigest()
     finally:
         stream.seek(0)
