@@ -2,7 +2,7 @@
   <img src="src/assets/images/ghostprint_v2_logo_1795814949112.jpg" alt="GhostPrint v2 Logo" width="160" />
 </p>
 
-<h1 align="center">GhostPrint v2</h1>
+<h1 align="center">GhostPrint</h1>
 
 <p align="center">
   <strong>Open-Source Multi-Signal Passive Forensic Intelligence Platform</strong><br />
