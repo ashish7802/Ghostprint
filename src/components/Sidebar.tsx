@@ -1,9 +1,11 @@
 import {
   Activity,
+  Cpu,
   FileCheck2,
   FlaskConical,
   Layers,
   Network,
+  Radar,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -11,6 +13,8 @@ import type { ForensicCase } from '../forensics/types';
 
 export type WorkspaceTab =
   | 'graph'
+  | 'quantum'
+  | 'monitor'
   | 'lab'
   | 'ingestion'
   | 'custody'
@@ -39,6 +43,18 @@ const NAV_ITEMS: Array<{
     label: 'Identity Graph',
     description: 'Cytoscape & GraphRAG',
     icon: Network,
+  },
+  {
+    id: 'quantum',
+    label: 'Quantum Loop Scanner',
+    description: 'Multi-loop & cross-case AI',
+    icon: Cpu,
+  },
+  {
+    id: 'monitor',
+    label: 'Lifecycle & Watchlist',
+    description: 'Passive footprint monitor',
+    icon: Radar,
   },
   {
     id: 'lab',

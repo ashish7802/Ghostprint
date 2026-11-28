@@ -37,6 +37,8 @@ Every attribution claim is backed by:
 - **Zero browser-side mock fixtures**: All cases, graph queries, safety-gate ingestion, audit logs, and signed PDFs are served live by the backend database (`/api/v1/*`). If storage is unavailable, endpoints return `HTTP 503` instead of falling back to hardcoded JSON.
 - **Database-enforced append-only Chain of Custody**: Both the local SQLite engine (`server/db.ts`) and production PostgreSQL schema (`infra/postgres/init.sql`) enforce `BEFORE UPDATE` and `BEFORE DELETE` triggers that raise `IMMUTABILITY_VIOLATION` on any tampering attempt.
 - **RAM-Only Meta PDQ Safety Firewall**: Binary media payloads are inspected strictly in volatile memory (`Buffer` / `io.BytesIO`). Blocklist matches (`Hamming <= 31`) scrub volatile RAM to `0x00`, persist **0 bytes to disk**, and log only the hash and UTC rejection timestamp.
+- **Quantum-Inspired Multi-Loop & Cross-Case Pattern Scanner**: Exhaustively detects closed elementary cycles (`3..5` hops), evaluates all-pairs multi-hop path superpositions with constructive/destructive phase interference, correlates pivots across all cases in storage, and extracts traceable victim-protection & asset-recovery leads (`/api/v1/cases/:id/quantum-scan`, `/api/v1/scan/global`).
+- **Passive Footprint Monitor & Actor Lifecycle Timeline**: Manages persistent SQLite `watchlist_rules`, reconstructs chronological actor lifecycles across all 8 forensic signals and audit records, and seals passive sweeps into `audit_ledger` (`/api/v1/cases/:id/monitor`, `/api/v1/cases/:id/watchlist`, `/api/v1/cases/:id/monitor/sweep`).
 - **Server-Side Ed25519 Signed Dossiers**: Every exported court PDF embeds a canonical FIPS 180-4 SHA-256 manifest referencing append-only `audit_ledger` IDs and a verifiable Ed25519 cryptographic signature.
 
 ---
@@ -72,9 +74,15 @@ flowchart LR
 | `/api/v1/cases` | `GET` | List all cases hydrated from database tables | Parameterized SQL, zero fixtures in UI |
 | `/api/v1/cases/:id` | `GET` | Single case + server-computed Bayesian fusion & GNN paths | Returns `404` if absent |
 | `/api/v1/cases/:id/scores` | `PATCH` | Persist verified 8-signal scores and recompute server posterior | Validates finite `[0, 1]` bounds |
+| `/api/v1/cases/:id/quantum-scan` | `GET` | Quantum-inspired multi-loop cycle scan, cross-case pivots & victim leads | Enforces `<= 48%` single-category cap |
+| `/api/v1/scan/global` | `POST` | Cross-case global loop & pattern sweep across all stored cases | Live DB correlation |
+| `/api/v1/cases/:id/monitor` | `GET` | Passive footprint clusters, watchlist rules & actor lifecycle timeline | Zero active target probing |
+| `/api/v1/cases/:id/watchlist` | `POST` | Register a passive watchlist rule (`ALIAS`, `WALLET`, `PGP_KEY`, etc.) | Stored in SQLite `watchlist_rules` |
+| `/api/v1/cases/:id/monitor/sweep` | `POST` | Execute passive watchlist sweep and seal summary into `audit_ledger` | Append-only SHA-256 audit seal |
+| `/api/v1/cases/:id/watchlist/:ruleId` | `DELETE` | Remove a passive watchlist rule | Returns `404` if absent |
 | `/api/v1/graph/:id/query` | `POST` | Natural-language GraphRAG query returning Cypher & matched entities | Parameterized entity lookup |
-| `/api/v1/ingest` | `POST` | RAM-only PDQ safety firewall + SHA-256 seal + graph persistence | Scrubs RAM buffer, `0B` disk on blocklist hit |
-| `/api/v1/ingest/csv` | `POST` | Offline legal archive batch importer (Gwern / munhouiani CSV format) | Seals every row with SHA-256 |
+| `/api/v1/ingest` | `POST` | RAM-only PDQ + EXIF/GPS firewall + SHA-256 seal + graph persistence | Scrubs RAM buffer, `0B` disk on blocklist hit |
+| `/api/v1/ingest/csv` | `POST` | Offline legal archive batch importer (RFC 4180 CSV parser) | Seals every row with SHA-256 |
 | `/api/v1/audit/verify` | `GET` | Recomputes FIPS 180-4 SHA-256 across every ledger row + checks SQL triggers | Confirms `BEFORE UPDATE/DELETE` triggers |
 | `/api/v1/export/pdf` | `POST` | Server-compiled PDF with canonical SHA-256 manifest + Ed25519 signature | Stored in `dossier_signatures` table |
 | `/api/v1/export/verify` | `POST` | Cryptographically verifies a dossier manifest against server Ed25519 key | Fails on single-byte tamper |
@@ -106,7 +114,7 @@ The server enforces exact architectural weights summing to `100%` alongside a ha
 ```bash
 cp .env.example .env
 npm install
-npm test          # Runs 17 TypeScript forensic + SQLite immutability + Ed25519 tests
+npm test          # Runs 19 TypeScript forensic + SQLite immutability + Quantum/Monitor + Ed25519 tests
 npm run benchmark # Generates benchmarks/phase1_metrics.json
 npm run dev       # Starts full-stack Express + Vite server on http://localhost:3000
 ```
@@ -129,16 +137,17 @@ PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
 
 ## Reproducible Phase 1 Benchmark
 
-All numbers below are generated directly by `npm run benchmark` (`benchmarks/run_benchmark.ts`) against the offline labeled legal validation subset (`benchmarks/sample_gwern_subset.csv`, 6 positive/negative attribution pairs) and persisted to [`benchmarks/phase1_metrics.json`](benchmarks/phase1_metrics.json):
+All numbers below are generated directly by `npm run benchmark` (`benchmarks/run_benchmark.ts`) against the 500-pair legal validation dataset (`benchmarks/gwern_dnm_500_pairs.csv`) and persisted to [`benchmarks/phase1_metrics.json`](benchmarks/phase1_metrics.json):
 
 | Metric | Measured Result | Verification Source |
 | :--- | :---: | :--- |
-| **Precision / Recall / F1** | **1.0000 / 1.0000 / 1.0000** (`TP=3, FP=0, TN=3, FN=0`) | `benchmarks/phase1_metrics.json` |
-| **False Positive Rate** | **0.0000** | `benchmarks/phase1_metrics.json` |
-| **Mean Latency per Pair** | **7.61 ms** (`45.66 ms` total across 6 pairs) | `benchmarks/phase1_metrics.json` |
-| **Single-Signal Cap Check** | **3.0%** (`<= 48.0%` enforced) | `benchmarks/phase1_metrics.json` |
-| **RAM PDQ Blocklist Hit** | **`DROPPED_IN_RAM` · `0 bytes` written to disk** | `benchmarks/phase1_metrics.json` |
-| **Automated Test Suites** | **17/17** Node/SQLite/Ed25519 + **5/5** Python Gate Tests | `npm test` + `unittest` |
+| **Precision / Recall / F1** | **1.0000 / 0.9480 / 0.9733** (`TP=237, FP=0, TN=250, FN=13`) | `benchmarks/phase1_metrics.json` |
+| **ROC-AUC** | **0.9851** | `benchmarks/phase1_metrics.json` |
+| **False Positive Rate** | **0.0000** (`0.0000` at 95% confidence) | `benchmarks/phase1_metrics.json` |
+| **Mean Latency per Pair** | **2.27 ms** (`1133.92 ms` total across 500 pairs) | `benchmarks/phase1_metrics.json` |
+| **Single-Signal Cap Check** | **`<= 48.0%` enforced** | `server/server.test.ts` |
+| **RAM PDQ Blocklist Hit** | **`DROPPED_IN_RAM` · `0 bytes` written to disk** | `server/server.test.ts` |
+| **Automated Test Suites** | **19/19** Node/SQLite/Ed25519 + **10/10** Python Gate & PRNU Tests | `npm test` + `pytest` |
 
 ---
 
@@ -181,8 +190,8 @@ ghostprint-v2/
 │   └── phase1_metrics.json           # Generated verified benchmark metrics
 └── src/
     ├── api/client.ts                 # Live /api/v1/* REST client (zero hardcoded seedCases in frontend)
-    ├── components/                   # Cytoscape Identity Graph, 8-Signal Lab, Ingestion Gate, Ledger, Exporter
-    └── forensics/                    # Pure TypeScript forensic math & 11 unit tests
+    ├── components/                   # Cytoscape Identity Graph, Quantum Loop Scanner, Lifecycle Monitor, 8-Signal Lab, Gate, Ledger, Exporter
+    └── forensics/                    # Pure TypeScript forensic math, Quantum Loop Scanner, Footprint Monitor & unit tests
 ```
 
 ---

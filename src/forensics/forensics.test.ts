@@ -16,6 +16,8 @@ import { correlateCrossChainBridge } from './cryptoBridge';
 import { analyzeCircadianRhythm } from './circadian';
 import { analyzeOpsecPgpPivot, extractLogisticsTaxonomy } from './logisticsOpsec';
 import { executeGraphRagQuery, predictMultiHopLinks } from './gnnGraphRag';
+import { buildActorLifecycleTimeline, runPassiveMonitorSweep } from './footprintMonitor';
+import { enumerateForensicLoops, runQuantumLoopScan } from './quantumLoopScanner';
 import { buildStix21Bundle, sha256Hex } from './stixExporter';
 import type { ForensicCase } from './types';
 
@@ -333,4 +335,201 @@ test('In-memory EXIF header scanner detects EXIF APP1 markers vs stripped JPEGs'
   const r2 = inspectBinaryExifInRam(jpegStripped);
   assert.equal(r2.format, 'JPEG');
   assert.equal(r2.exifPresent, false);
+});
+
+test('Quantum Loop Scanner enumerates closed cycles, enforces single-category cap, and extracts victim leads', () => {
+  const baseCase: ForensicCase = {
+    id: 'q-case-1',
+    code: 'GP-Q-01',
+    title: 'Multi-Loop Crypto & PRNU Ring',
+    classification: 'TEST',
+    summary: 'Loop test case',
+    datasetOrigin: 'Synthetic',
+    createdUtc: '2026-11-01T00:00:00Z',
+    primaryAlias: 'ShadowVendor',
+    migratedAliases: ['GhostVendor'],
+    signalScores: {
+      crypto: 0.91,
+      stylometry: 0.84,
+      prnu: 0.89,
+      pdqExif: 0.72,
+      gnn: 0.86,
+      circadian: 0.79,
+      logistics: 0.74,
+      opsec: 0.88,
+    },
+    nodes: [
+      {
+        id: 'n1',
+        label: 'ShadowVendor',
+        type: 'Alias',
+        platform: 'MarketA',
+        firstSeenUtc: '2026-01-01T00:00:00Z',
+        lastSeenUtc: '2026-06-01T00:00:00Z',
+        sourceSha256: sha256Hex('n1'),
+        metadata: {},
+      },
+      {
+        id: 'n2',
+        label: '0xEscrowWallet1',
+        type: 'Wallet',
+        platform: 'ETH',
+        firstSeenUtc: '2026-02-01T00:00:00Z',
+        lastSeenUtc: '2026-06-01T00:00:00Z',
+        sourceSha256: sha256Hex('n2'),
+        metadata: {},
+      },
+      {
+        id: 'n3',
+        label: 'GhostVendor',
+        type: 'Alias',
+        platform: 'MarketB',
+        firstSeenUtc: '2026-03-01T00:00:00Z',
+        lastSeenUtc: '2026-07-01T00:00:00Z',
+        sourceSha256: sha256Hex('n3'),
+        metadata: {},
+      },
+      {
+        id: 'n4',
+        label: 'PRNU-SENSOR-77',
+        type: 'DeviceSensor',
+        platform: 'RAM-PRNU',
+        firstSeenUtc: '2026-03-01T00:00:00Z',
+        lastSeenUtc: '2026-07-01T00:00:00Z',
+        sourceSha256: sha256Hex('n4'),
+        metadata: {},
+      },
+    ],
+    edges: [
+      {
+        id: 'e1',
+        source: 'n1',
+        target: 'n2',
+        relation: 'DEPOSITS_TO',
+        signal: 'crypto',
+        subScore: 0.92,
+        sourceSha256: sha256Hex('e1'),
+        utcTimestamp: '2026-03-01T00:00:00Z',
+        explanation: 'Wallet deposit',
+      },
+      {
+        id: 'e2',
+        source: 'n2',
+        target: 'n3',
+        relation: 'WITHDRAWS_TO',
+        signal: 'crypto',
+        subScore: 0.89,
+        sourceSha256: sha256Hex('e2'),
+        utcTimestamp: '2026-03-02T00:00:00Z',
+        explanation: 'Bridge withdrawal',
+      },
+      {
+        id: 'e3',
+        source: 'n3',
+        target: 'n4',
+        relation: 'USES_SENSOR',
+        signal: 'prnu',
+        subScore: 0.94,
+        sourceSha256: sha256Hex('e3'),
+        utcTimestamp: '2026-03-03T00:00:00Z',
+        explanation: 'PRNU match',
+      },
+      {
+        id: 'e4',
+        source: 'n4',
+        target: 'n1',
+        relation: 'CAPTURED_BY',
+        signal: 'opsec',
+        subScore: 0.87,
+        sourceSha256: sha256Hex('e4'),
+        utcTimestamp: '2026-03-04T00:00:00Z',
+        explanation: 'OPSEC device link',
+      },
+    ],
+    auditLog: [],
+    stylometryPair: {
+      sampleALabel: 'A',
+      sampleAText: 'Fast EU tracked dispatch via PostNL, double vacuum sealed.',
+      sampleBLabel: 'B',
+      sampleBText: 'Fast EU tracked dispatch via PostNL, double vacuum sealed.',
+    },
+    cryptoSample: {
+      id: 'cs1',
+      label: 'Bridge',
+      sourceChain: 'ETH',
+      targetChain: 'ARB',
+      sourceAddress: '0xsrc',
+      targetAddress: '0xdst',
+      depositAmountUsd: 5000,
+      withdrawalAmountUsd: 4950,
+      depositUtc: '2026-03-01T00:00:00Z',
+      withdrawalUtc: '2026-03-01T00:15:00Z',
+      bridgeProtocol: 'Across',
+      sharedClusterTag: true,
+      sameNoncePattern: true,
+    },
+    circadianHoursUtc: [10, 11, 12, 13, 14, 15, 16, 17, 18],
+    logisticsReviews: [],
+    opsecPair: {
+      aliasA: 'ShadowVendor',
+      pgpFingerprintA: 'ABCD1234EFGH5678',
+      clearnetHandlesA: ['shadow_ops'],
+      aliasB: 'GhostVendor',
+      pgpFingerprintB: 'ABCD1234EFGH5678',
+      clearnetHandlesB: ['shadow_ops'],
+    },
+    prnuSeedA: 9001,
+    prnuSeedB: 9001,
+  };
+
+  const loops = enumerateForensicLoops(baseCase.nodes, baseCase.edges);
+  assert.equal(loops.length, 1);
+  assert.equal(loops[0].hopCount, 4);
+  assert.equal(loops[0].interferenceMode, 'CONSTRUCTIVE');
+
+  const scan = runQuantumLoopScan(baseCase, [baseCase]);
+  assert.equal(scan.closedLoopsDetected, 1);
+  assert.ok(scan.hypotheses.length >= 2);
+  assert.ok(scan.victimRecoveryLeads.some((l) => l.category === 'ESCROW_WALLET'));
+  assert.ok(scan.groverAmplifiedPosteriorPct > 75);
+
+  // Verify single-category cap is respected even in quantum scanner
+  const singleCatCase: ForensicCase = {
+    ...baseCase,
+    signalScores: {
+      crypto: 0.99,
+      stylometry: 0.05,
+      prnu: 0.05,
+      pdqExif: 0.05,
+      gnn: 0.05,
+      circadian: 0.05,
+      logistics: 0.05,
+      opsec: 0.05,
+    },
+  };
+  const cappedScan = runQuantumLoopScan(singleCatCase, [singleCatCase]);
+  assert.equal(cappedScan.singleCategoryCapped, true);
+  assert.ok(cappedScan.groverAmplifiedPosteriorPct <= 48.0);
+
+  // Verify passive actor lifecycle timeline & watchlist sweep
+  const timeline = buildActorLifecycleTimeline(baseCase);
+  assert.ok(timeline.length >= 8);
+  const sweep = runPassiveMonitorSweep(
+    baseCase,
+    [
+      {
+        id: 'WL-TEST-1',
+        caseId: baseCase.id,
+        indicatorType: 'WALLET',
+        indicatorValue: '0xEscrowWallet1',
+        label: 'Escrow Wallet Watch',
+        status: 'ACTIVE',
+        createdUtc: '2026-11-01T00:00:00Z',
+        hitCount: 0,
+      },
+    ],
+    [baseCase]
+  );
+  assert.equal(sweep.watchlistHits.length, 1);
+  assert.ok(sweep.footprintClusters.length >= 3);
 });

@@ -1,4 +1,6 @@
+import type { LifecycleMonitorSnapshot, WatchlistRule } from '../forensics/footprintMonitor';
 import type { GraphRagQueryResult } from '../forensics/gnnGraphRag';
+import type { QuantumLoopScanResult } from '../forensics/quantumLoopScanner';
 import type { Stix21Bundle } from '../forensics/stixExporter';
 import type {
   BayesianFusionResult,
@@ -92,6 +94,59 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 export async function fetchCases(): Promise<ForensicCase[]> {
   const data = await requestJson<{ cases: ForensicCase[] }>('/api/v1/cases');
   return data.cases;
+}
+
+export async function fetchLifecycleMonitor(
+  caseId: string
+): Promise<{ snapshot: LifecycleMonitorSnapshot; rules: WatchlistRule[] }> {
+  return requestJson(`/api/v1/cases/${encodeURIComponent(caseId)}/monitor`);
+}
+
+export async function createWatchlistRule(
+  caseId: string,
+  payload: {
+    indicatorType: WatchlistRule['indicatorType'];
+    indicatorValue: string;
+    label?: string;
+  }
+): Promise<WatchlistRule> {
+  const data = await requestJson<{ rule: WatchlistRule }>(
+    `/api/v1/cases/${encodeURIComponent(caseId)}/watchlist`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return data.rule;
+}
+
+export async function runMonitorSweep(
+  caseId: string
+): Promise<{ snapshot: LifecycleMonitorSnapshot; rules: WatchlistRule[] }> {
+  return requestJson(`/api/v1/cases/${encodeURIComponent(caseId)}/monitor/sweep`, {
+    method: 'POST',
+  });
+}
+
+export async function deleteWatchlistRule(caseId: string, ruleId: string): Promise<void> {
+  await requestJson(`/api/v1/cases/${encodeURIComponent(caseId)}/watchlist/${encodeURIComponent(ruleId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchQuantumLoopScan(caseId: string): Promise<QuantumLoopScanResult> {
+  const data = await requestJson<{ scan: QuantumLoopScanResult }>(
+    `/api/v1/cases/${encodeURIComponent(caseId)}/quantum-scan`
+  );
+  return data.scan;
+}
+
+export async function runGlobalQuantumScan(): Promise<{
+  scannedCases: number;
+  scannedUtc: string;
+  scans: QuantumLoopScanResult[];
+}> {
+  return requestJson('/api/v1/scan/global', { method: 'POST' });
 }
 
 export async function runGraphRagQuery(

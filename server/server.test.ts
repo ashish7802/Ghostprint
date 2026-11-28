@@ -223,3 +223,79 @@ test('Zero-Mock Contract: Missing case returns HTTP 404 and unconfigured OpenCTI
     await ctx.close();
   }
 });
+
+test('Quantum Loop Scanner API, Global Sweep, and Quoted CSV Ingestion work end-to-end', async () => {
+  const ctx = await startTestServer();
+  try {
+    const scanRes = await fetch(`${ctx.baseUrl}/api/v1/cases/case-vespera-kestrel/quantum-scan`);
+    assert.equal(scanRes.status, 200);
+    const scanBody = (await scanRes.json()) as {
+      scan: {
+        caseId: string;
+        totalHypothesesEvaluated: number;
+        victimRecoveryLeads: Array<{ id: string }>;
+        entanglementMatrix: Array<{ couplingScore: number }>;
+      };
+    };
+    assert.equal(scanBody.scan.caseId, 'case-vespera-kestrel');
+    assert.ok(scanBody.scan.totalHypothesesEvaluated > 0);
+    assert.ok(scanBody.scan.victimRecoveryLeads.length > 0);
+    assert.ok(scanBody.scan.entanglementMatrix.length > 0);
+
+    const globalRes = await fetch(`${ctx.baseUrl}/api/v1/scan/global`, { method: 'POST' });
+    assert.equal(globalRes.status, 200);
+    const globalBody = (await globalRes.json()) as { scannedCases: number; scans: unknown[] };
+    assert.ok(globalBody.scannedCases >= 1);
+    assert.equal(globalBody.scans.length, globalBody.scannedCases);
+
+    // Verify quoted CSV fields with commas are parsed properly
+    const csvRes = await fetch(`${ctx.baseUrl}/api/v1/ingest/csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        caseId: 'case-vespera-kestrel',
+        csvText: 'vendor,market,title\n"Vendor, Quoted",AlphaMarket,"10g, Double Vac"',
+      }),
+    });
+    assert.equal(csvRes.status, 201);
+    const csvBody = (await csvRes.json()) as {
+      ingestedCount: number;
+      records: Array<{ summary: string }>;
+    };
+    assert.equal(csvBody.ingestedCount, 1);
+    assert.ok(csvBody.records[0].summary.includes('Vendor, Quoted @ AlphaMarket: 10g, Double Vac'));
+
+    // Verify Watchlist CRUD + Passive Monitor Sweep + Audit Sealing
+    const createWlRes = await fetch(`${ctx.baseUrl}/api/v1/cases/case-vespera-kestrel/watchlist`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        indicatorType: 'ALIAS',
+        indicatorValue: 'Kestrel',
+        label: 'Primary Vendor Watch',
+      }),
+    });
+    assert.equal(createWlRes.status, 201);
+    const createdWl = (await createWlRes.json()) as { rule: { id: string } };
+
+    const sweepRes = await fetch(`${ctx.baseUrl}/api/v1/cases/case-vespera-kestrel/monitor/sweep`, {
+      method: 'POST',
+    });
+    assert.equal(sweepRes.status, 200);
+    const sweepBody = (await sweepRes.json()) as {
+      snapshot: { watchlistHits: Array<{ ruleId: string }>; totalTimelineEvents: number };
+      rules: Array<{ id: string; hitCount: number }>;
+    };
+    assert.ok(sweepBody.snapshot.watchlistHits.some((h) => h.ruleId === createdWl.rule.id));
+    assert.ok(sweepBody.snapshot.totalTimelineEvents > 0);
+    assert.equal(sweepBody.rules[0].hitCount, 1);
+
+    const delWlRes = await fetch(
+      `${ctx.baseUrl}/api/v1/cases/case-vespera-kestrel/watchlist/${createdWl.rule.id}`,
+      { method: 'DELETE' }
+    );
+    assert.equal(delWlRes.status, 200);
+  } finally {
+    await ctx.close();
+  }
+});

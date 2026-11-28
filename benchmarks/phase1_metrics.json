@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2026-11-28T01:07:34.084Z",
+  "generatedUtc": "2026-11-28T22:40:15.347Z",
   "dataset": "benchmarks/gwern_dnm_500_pairs.csv (500 balanced labeled positive/hard-negative pairs)",
   "totalPairsEvaluated": 500,
   "confusionMatrix": {
@@ -15,8 +15,8 @@
     "rocAuc": 0.9851,
     "falsePositiveRate": 0,
     "fprAt95Confidence": 0,
-    "totalRuntimeMs": 781.34,
-    "avgMsPerPair": 1.56
+    "totalRuntimeMs": 1133.92,
+    "avgMsPerPair": 2.27
   },
   "ablationTable": [
     {

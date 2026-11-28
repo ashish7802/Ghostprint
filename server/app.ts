@@ -2,10 +2,13 @@ import crypto from 'node:crypto';
 import express, { type Express, type Request, type Response } from 'express';
 import { computeBayesianFusion } from '../src/forensics/bayesian';
 import { executeGraphRagQuery, predictMultiHopLinks } from '../src/forensics/gnnGraphRag';
+import { runPassiveMonitorSweep, type WatchlistRule } from '../src/forensics/footprintMonitor';
+import { runQuantumLoopScan } from '../src/forensics/quantumLoopScanner';
 import {
   computePdqHash256,
   evaluateRamSafetyGate,
   generateSyntheticSensorFrame,
+  inspectBinaryExifInRam,
 } from '../src/forensics/prnuPdq';
 import { buildStix21Bundle, sha256Hex } from '../src/forensics/stixExporter';
 import type {
@@ -18,6 +21,30 @@ import type {
 import type { GhostPrintDatabase } from './db';
 import { pushBundleToThreatIntel } from './openctiMisp';
 import { ServerEd25519Signer } from './signer';
+
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      out.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
 
 const ALLOWED_ARTIFACT_TYPES = new Set(['text', 'media', 'crypto', 'opsec']);
 
@@ -156,6 +183,180 @@ export function createApiApp(
     }
   });
 
+  // 4b. Quantum-Inspired Multi-Loop & Cross-Case Pattern Scanner
+  app.get('/api/v1/cases/:id/quantum-scan', (req: Request, res: Response) => {
+    try {
+      const caseId = String(req.params.id);
+      const found = db.getCaseById(caseId);
+      if (!found) {
+        res.status(404).json({ error: 'CASE_NOT_FOUND', message: `Case ${caseId} not found.` });
+        return;
+      }
+      const allCases = db.getAllCases();
+      const scan = runQuantumLoopScan(found, allCases);
+      res.json({ scan });
+    } catch (err) {
+      res.status(503).json({
+        error: 'QUANTUM_SCAN_FAILED',
+        message: err instanceof Error ? err.message : 'Quantum loop scan failed',
+      });
+    }
+  });
+
+  app.post('/api/v1/scan/global', (_req: Request, res: Response) => {
+    try {
+      const allCases = db.getAllCases();
+      const scans = allCases.map((c) => runQuantumLoopScan(c, allCases));
+      res.json({
+        scannedCases: allCases.length,
+        scannedUtc: new Date().toISOString(),
+        scans,
+      });
+    } catch (err) {
+      res.status(503).json({
+        error: 'GLOBAL_SCAN_FAILED',
+        message: err instanceof Error ? err.message : 'Global cross-case scan failed',
+      });
+    }
+  });
+
+  // 4c. Passive Footprint Monitor, Watchlist Rules & Actor Lifecycle Timeline
+  const ALLOWED_INDICATOR_TYPES = new Set([
+    'ALIAS',
+    'WALLET',
+    'PGP_KEY',
+    'ONION_MIRROR',
+    'ASN_IP_PASSIVE',
+    'CLEARNET_HANDLE',
+  ]);
+
+  app.get('/api/v1/cases/:id/monitor', (req: Request, res: Response) => {
+    try {
+      const caseId = String(req.params.id);
+      const found = db.getCaseById(caseId);
+      if (!found) {
+        res.status(404).json({ error: 'CASE_NOT_FOUND', message: `Case ${caseId} not found.` });
+        return;
+      }
+      const rules = db.getWatchlistRules(caseId);
+      const allCases = db.getAllCases();
+      const snapshot = runPassiveMonitorSweep(found, rules, allCases);
+      res.json({ snapshot, rules });
+    } catch (err) {
+      res.status(503).json({
+        error: 'MONITOR_READ_FAILED',
+        message: err instanceof Error ? err.message : 'Failed to load passive monitor snapshot',
+      });
+    }
+  });
+
+  app.post('/api/v1/cases/:id/watchlist', (req: Request, res: Response) => {
+    try {
+      const caseId = String(req.params.id);
+      const found = db.getCaseById(caseId);
+      if (!found) {
+        res.status(404).json({ error: 'CASE_NOT_FOUND', message: `Case ${caseId} not found.` });
+        return;
+      }
+      const indicatorType =
+        typeof req.body?.indicatorType === 'string' ? req.body.indicatorType.trim() : '';
+      const indicatorValue =
+        typeof req.body?.indicatorValue === 'string' ? req.body.indicatorValue.trim() : '';
+      const label =
+        typeof req.body?.label === 'string' && req.body.label.trim()
+          ? req.body.label.trim()
+          : indicatorValue;
+
+      if (!ALLOWED_INDICATOR_TYPES.has(indicatorType) || !indicatorValue || indicatorValue.length > 200) {
+        res.status(400).json({
+          error: 'INVALID_WATCHLIST_RULE',
+          message: 'Valid indicatorType and indicatorValue (1..200 chars) are required.',
+        });
+        return;
+      }
+
+      const rule: WatchlistRule = {
+        id: `WL-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+        caseId,
+        indicatorType: indicatorType as WatchlistRule['indicatorType'],
+        indicatorValue,
+        label: label.slice(0, 120),
+        status: 'ACTIVE',
+        createdUtc: new Date().toISOString(),
+        hitCount: 0,
+      };
+      db.insertWatchlistRule(rule);
+      res.status(201).json({ rule });
+    } catch (err) {
+      res.status(503).json({
+        error: 'WATCHLIST_CREATE_FAILED',
+        message: err instanceof Error ? err.message : 'Failed to create watchlist rule',
+      });
+    }
+  });
+
+  app.post('/api/v1/cases/:id/monitor/sweep', (req: Request, res: Response) => {
+    try {
+      const caseId = String(req.params.id);
+      const found = db.getCaseById(caseId);
+      if (!found) {
+        res.status(404).json({ error: 'CASE_NOT_FOUND', message: `Case ${caseId} not found.` });
+        return;
+      }
+      const rules = db.getWatchlistRules(caseId);
+      const allCases = db.getAllCases();
+      const snapshot = runPassiveMonitorSweep(found, rules, allCases);
+      const sweptUtc = snapshot.generatedUtc;
+
+      for (const r of rules) {
+        const hitsForRule = snapshot.watchlistHits.filter((h) => h.ruleId === r.id).length;
+        db.updateWatchlistRuleSweep(r.id, sweptUtc, hitsForRule);
+      }
+
+      const sourceChannel = 'Passive Watchlist & Lifecycle Monitor';
+      const rawCanonicalPayload = `case=${found.code};sweep_rules=${rules.length};hits=${snapshot.watchlistHits.length};timeline=${snapshot.totalTimelineEvents}`;
+      const sha256 = sha256Hex(`${sweptUtc}|${sourceChannel}|${rawCanonicalPayload}`);
+      db.insertAuditRecord(caseId, {
+        id: `AUD-MON-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        utcTimestamp: sweptUtc,
+        sourceChannel,
+        artifactType: 'opsec',
+        natsTopic: 'artifact.opsec',
+        summary: `Passive sweep: ${rules.length} watchlist rules, ${snapshot.watchlistHits.length} hits, ${snapshot.totalTimelineEvents} lifecycle events`,
+        sha256Digest: sha256,
+        disposition: 'PASSED_SEALED',
+        bytesWrittenToDisk: Buffer.byteLength(rawCanonicalPayload, 'utf8'),
+        rawCanonicalPayload,
+      });
+
+      const updatedRules = db.getWatchlistRules(caseId);
+      res.json({ snapshot, rules: updatedRules });
+    } catch (err) {
+      res.status(503).json({
+        error: 'MONITOR_SWEEP_FAILED',
+        message: err instanceof Error ? err.message : 'Passive monitor sweep failed',
+      });
+    }
+  });
+
+  app.delete('/api/v1/cases/:id/watchlist/:ruleId', (req: Request, res: Response) => {
+    try {
+      const caseId = String(req.params.id);
+      const ruleId = String(req.params.ruleId);
+      const deleted = db.deleteWatchlistRule(caseId, ruleId);
+      if (!deleted) {
+        res.status(404).json({ error: 'RULE_NOT_FOUND', message: `Watchlist rule ${ruleId} not found.` });
+        return;
+      }
+      res.json({ deleted: true, ruleId });
+    } catch (err) {
+      res.status(503).json({
+        error: 'WATCHLIST_DELETE_FAILED',
+        message: err instanceof Error ? err.message : 'Failed to delete watchlist rule',
+      });
+    }
+  });
+
   // 5. Server-side Bayesian Fusion + Case Score Update (Server owns attribution truth)
   app.post('/api/v1/forensics/bayesian', (req: Request, res: Response) => {
     const scores = parseSignalScores(req.body?.scores ?? req.body);
@@ -248,6 +449,7 @@ export function createApiApp(
       const sha256 = sha256Hex(`${utcTimestamp}|${sourceChannel}|${rawCanonicalPayload}`);
 
       let pdqHash: string | undefined;
+      let exifSummary: string | undefined;
       let disposition: 'PASSED_SEALED' | 'DROPPED_IN_RAM' = 'PASSED_SEALED';
       let bytesWrittenToDisk = Buffer.byteLength(rawCanonicalPayload, 'utf8');
       let stage2Reason =
@@ -270,9 +472,12 @@ export function createApiApp(
             pdqHash = computePdqHash256(frame, 64);
           }
 
+          const exifResult = inspectBinaryExifInRam(ramBuffer);
+          exifSummary = exifResult.summary;
+
           const gate = evaluateRamSafetyGate(pdqHash, blocklist);
           disposition = gate.disposition;
-          stage2Reason = gate.reason;
+          stage2Reason = `${gate.reason} ${exifResult.summary}`;
           bytesWrittenToDisk = disposition === 'DROPPED_IN_RAM' ? 0 : Buffer.byteLength(rawCanonicalPayload, 'utf8');
         } finally {
           // Cryptographically scrub volatile RAM buffer immediately after PDQ check
@@ -309,6 +514,7 @@ export function createApiApp(
           metadata: {
             'NATS Topic': natsTopic,
             'Ingestion Stage': 'Server RAM Gate Verified',
+            ...(exifSummary ? { 'EXIF RAM Scan': exifSummary } : {}),
           },
         };
 
@@ -411,12 +617,12 @@ export function createApiApp(
         return;
       }
 
-      const headers = lines[0].split(',').map((h: string) => h.trim().toLowerCase());
+      const headers = parseCsvLine(lines[0]).map((h: string) => h.toLowerCase());
       const ingestedRecords: CustodyAuditRecord[] = [];
       const sourceChannel = 'Offline Legal Archive CSV Importer (Gwern / munhouiani)';
 
       for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',').map((c: string) => c.trim());
+        const cols = parseCsvLine(lines[i]);
         const rowObj: Record<string, string> = {};
         headers.forEach((h: string, idx: number) => {
           rowObj[h] = cols[idx] ?? '';

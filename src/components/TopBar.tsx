@@ -12,6 +12,8 @@ interface TopBarProps {
 
 const TAB_TITLES: Record<WorkspaceTab, string> = {
   graph: 'Identity Graph',
+  quantum: 'Quantum Loop Scanner',
+  monitor: 'Lifecycle & Watchlist Monitor',
   lab: '8-Signal Forensic Lab',
   ingestion: 'Ingestion & RAM Safety Gate',
   custody: 'Chain of Custody Ledger',

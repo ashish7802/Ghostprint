@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { SYNTHETIC_PDQ_BLOCKLIST } from '../src/forensics/prnuPdq';
+import type { WatchlistRule } from '../src/forensics/footprintMonitor';
 import { sha256Hex } from '../src/forensics/stixExporter';
 import type {
   CustodyAuditRecord,
@@ -145,6 +146,20 @@ export class GhostPrintDatabase {
         audit_record_ids_json TEXT NOT NULL,
         file_name TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS watchlist_rules (
+        id TEXT PRIMARY KEY,
+        case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+        indicator_type TEXT NOT NULL,
+        indicator_value TEXT NOT NULL,
+        label TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'PAUSED')),
+        created_utc TEXT NOT NULL,
+        last_swept_utc TEXT,
+        hit_count INTEGER NOT NULL DEFAULT 0
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_watchlist_case ON watchlist_rules(case_id);
     `);
 
     // Ensure Meta PDQ test blocklist hashes exist for RAM-only firewall verification
@@ -362,6 +377,56 @@ export class GhostPrintDatabase {
   public getPdqBlocklist(): string[] {
     const rows = this.db.prepare('SELECT pdq_hash_256 FROM pdq_blocklist').all() as Array<{ pdq_hash_256: string }>;
     return rows.map((r) => r.pdq_hash_256);
+  }
+
+  public getWatchlistRules(caseId: string): WatchlistRule[] {
+    const rows = this.db
+      .prepare('SELECT * FROM watchlist_rules WHERE case_id = ? ORDER BY created_utc DESC')
+      .all(caseId) as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      id: String(r.id),
+      caseId: String(r.case_id),
+      indicatorType: r.indicator_type as WatchlistRule['indicatorType'],
+      indicatorValue: String(r.indicator_value),
+      label: String(r.label),
+      status: r.status as WatchlistRule['status'],
+      createdUtc: String(r.created_utc),
+      lastSweptUtc: r.last_swept_utc ? String(r.last_swept_utc) : undefined,
+      hitCount: Number(r.hit_count),
+    }));
+  }
+
+  public insertWatchlistRule(rule: WatchlistRule): void {
+    this.db
+      .prepare(
+        `INSERT INTO watchlist_rules
+          (id, case_id, indicator_type, indicator_value, label, status, created_utc, last_swept_utc, hit_count)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        rule.id,
+        rule.caseId,
+        rule.indicatorType,
+        rule.indicatorValue,
+        rule.label,
+        rule.status,
+        rule.createdUtc,
+        rule.lastSweptUtc ?? null,
+        rule.hitCount
+      );
+  }
+
+  public updateWatchlistRuleSweep(ruleId: string, sweptUtc: string, hitCount: number): void {
+    this.db
+      .prepare('UPDATE watchlist_rules SET last_swept_utc = ?, hit_count = ? WHERE id = ?')
+      .run(sweptUtc, hitCount, ruleId);
+  }
+
+  public deleteWatchlistRule(caseId: string, ruleId: string): boolean {
+    const res = this.db
+      .prepare('DELETE FROM watchlist_rules WHERE id = ? AND case_id = ?')
+      .run(ruleId, caseId);
+    return Number(res.changes) > 0;
   }
 
   public insertDossierSignature(row: DossierSignatureRow): void {
