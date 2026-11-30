@@ -2,7 +2,7 @@
   <img src="assets/ghostprint-logo.png" alt="GhostPrint v3 Logo" width="160" />
 </p>
 
-<h1 align="center">GhostPrint v3</h1>
+<h1 align="center">GhostPrint</h1>
 
 <p align="center">
   <strong>Passive Darknet Criminal (Vendor & Buyer) Attribution Engine — Kali-Native, Tor-Isolated, Zero-Mock.</strong>
