@@ -44,7 +44,7 @@ dev = [
 ghostprint = "ghostprint.cli:app"
 
 [tool.setuptools.packages.find]
-include = ["ghostprint*", "backend*", "workers*"]
+include = ["ghostprint*", "backend*"]
 
 [tool.ruff]
 target-version = "py312"

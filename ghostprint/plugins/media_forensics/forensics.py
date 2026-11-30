@@ -6,7 +6,11 @@ import hashlib
 from typing import Any
 
 from ghostprint.plugins.base import BaseAnalyzer, SignalCategory, SignalResult
-from workers.prnu.worker import PCE_MATCH_THRESHOLD, compute_pce, extract_wavelet_prnu_residual
+from ghostprint.plugins.media_forensics.prnu import (
+    PCE_MATCH_THRESHOLD,
+    compute_pce,
+    extract_wavelet_prnu_residual,
+)
 
 _SOFTWARE_MARKERS: tuple[bytes, ...] = (
     b"Adobe Photoshop",

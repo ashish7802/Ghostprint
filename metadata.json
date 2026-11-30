@@ -1,6 +1,0 @@
-{
-  "name": "GhostPrint v2",
-  "description": "An open-source, 100% passive and legal 8-signal forensic platform for dark web threat intelligence, multi-hop identity attribution, and court-ready dossier generation.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
