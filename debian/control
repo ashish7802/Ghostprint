@@ -1,0 +1,14 @@
+Source: ghostprint
+Section: net
+Priority: optional
+Maintainer: GhostPrint Maintainers <maintainers@ghostprint.local>
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools, pybuild-plugin-pyproject
+Standards-Version: 4.6.2
+
+Package: ghostprint
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, tor
+Description: Passive OSINT & Multi-Modal Forensic Attribution Engine
+ GhostPrint v3 is a strictly passive, Tor-isolated forensic attribution
+ engine combining Onion OPSEC, OpenPGP forensics, UTXO/cross-chain crypto
+ tracing, Anti-LLM stylometry, PRNU sensor DNA, and Bayesian LLR fusion.

@@ -12,6 +12,7 @@ import base64
 import io
 import json
 import os
+from typing import Any
 
 import numpy as np
 import pywt
@@ -68,7 +69,7 @@ def extract_wavelet_prnu_residual(image_bytes: bytes) -> np.ndarray:
     # Row-mean and column-mean zero-centering suppresses JPEG 8x8 block & linear banding artifacts
     residual -= np.mean(residual, axis=1, keepdims=True)
     residual -= np.mean(residual, axis=0, keepdims=True)
-    return residual
+    return np.asarray(residual, dtype=np.float32)
 
 
 def _center_align_pair(res_a: np.ndarray, res_b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -123,7 +124,7 @@ async def run_worker() -> None:
     )
     sensor_cache: dict[str, np.ndarray] = {}
 
-    async def handle_msg(msg) -> None:
+    async def handle_msg(msg: Any) -> None:
         event = json.loads(msg.data.decode("utf-8"))
         b64 = event.get("media_base64")
         if not b64:

@@ -13,7 +13,6 @@ import { ForensicLabView } from './components/ForensicLabView';
 import { IdentityGraphView } from './components/IdentityGraphView';
 import { IngestionGateView } from './components/IngestionGateView';
 import { LifecycleMonitorView } from './components/LifecycleMonitorView';
-import { QuantumScannerView } from './components/QuantumScannerView';
 import { Sidebar, type WorkspaceTab } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { computeBayesianFusion } from './forensics/bayesian';
@@ -151,8 +150,6 @@ export default function App() {
               onNavigateExport={() => setActiveTab('export')}
             />
           )}
-
-          {activeTab === 'quantum' && <QuantumScannerView forensicCase={activeCase} />}
 
           {activeTab === 'monitor' && <LifecycleMonitorView forensicCase={activeCase} />}
 

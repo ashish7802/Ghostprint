@@ -1,0 +1,7 @@
+ghostprint (3.0.0-1) unstable; urgency=medium
+
+  * GhostPrint v3 initial Kali/Debian native release.
+  * Consolidates Python 3.12 engine, Typer/Rich CLI, Tor/I2P kill-switch,
+    8-signal forensic plugins, and SQLite/NetworkX local mode.
+
+ -- GhostPrint Maintainers <maintainers@ghostprint.local>  Mon, 30 Nov 2026 07:20:00 +0530

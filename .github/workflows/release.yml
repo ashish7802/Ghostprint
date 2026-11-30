@@ -1,0 +1,49 @@
+name: GhostPrint v3 Release (PyPI, Debian .deb, Multi-Arch Docker)
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-pypi-and-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Python sdist & wheel
+        run: |
+          pip install build
+          python -m build
+
+      - name: Build Debian .deb package
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper dh-python pybuild-plugin-pyproject python3-all python3-setuptools
+          dpkg-buildpackage -us -uc -b
+
+      - name: Upload Release Artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+            ../ghostprint_*.deb
+
+  docker-multiarch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build multi-arch image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64,linux/arm64
+          push: false
+          tags: ghostprint/ghostprint:${{ github.ref_name }}

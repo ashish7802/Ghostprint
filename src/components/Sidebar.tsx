@@ -1,6 +1,5 @@
 import {
   Activity,
-  Cpu,
   FileCheck2,
   FlaskConical,
   Layers,
@@ -13,7 +12,6 @@ import type { ForensicCase } from '../forensics/types';
 
 export type WorkspaceTab =
   | 'graph'
-  | 'quantum'
   | 'monitor'
   | 'lab'
   | 'ingestion'
@@ -43,12 +41,6 @@ const NAV_ITEMS: Array<{
     label: 'Identity Graph',
     description: 'Cytoscape & GraphRAG',
     icon: Network,
-  },
-  {
-    id: 'quantum',
-    label: 'Quantum Loop Scanner',
-    description: 'Multi-loop & cross-case AI',
-    icon: Cpu,
   },
   {
     id: 'monitor',

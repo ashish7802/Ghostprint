@@ -1,7 +1,6 @@
 import { analyzeCircadianRhythm } from './circadian';
 import { correlateCrossChainBridge } from './cryptoBridge';
 import { extractLogisticsTaxonomy } from './logisticsOpsec';
-import { runQuantumLoopScan } from './quantumLoopScanner';
 import { sha256Hex } from './stixExporter';
 import type { ForensicCase, SignalKey } from './types';
 
@@ -193,7 +192,7 @@ export function extractPassiveFootprintClusters(forensicCase: ForensicCase): Pas
 
 /**
  * Evaluates all active watchlist rules against the case graph, audit ledger,
- * and cross-case quantum pivots.
+ * and cross-case indicator pivots.
  */
 export function runPassiveMonitorSweep(
   forensicCase: ForensicCase,
@@ -202,7 +201,6 @@ export function runPassiveMonitorSweep(
 ): LifecycleMonitorSnapshot {
   const timeline = buildActorLifecycleTimeline(forensicCase);
   const footprintClusters = extractPassiveFootprintClusters(forensicCase);
-  const quantumScan = runQuantumLoopScan(forensicCase, allCases);
 
   const watchlistHits: LifecycleMonitorSnapshot['watchlistHits'] = [];
 
@@ -245,16 +243,22 @@ export function runPassiveMonitorSweep(
       continue;
     }
 
-    const pivotHit = quantumScan.crossCasePivots.find((p) =>
-      p.evidenceSummary.toLowerCase().includes(needle)
+    const crossCaseMatch = allCases.find(
+      (other) =>
+        other.id !== forensicCase.id &&
+        other.nodes.some(
+          (n) =>
+            n.label.toLowerCase().includes(needle) ||
+            JSON.stringify(n.metadata).toLowerCase().includes(needle)
+        )
     );
-    if (pivotHit) {
+    if (crossCaseMatch) {
       watchlistHits.push({
         ruleId: rule.id,
         indicatorType: rule.indicatorType,
         indicatorValue: rule.indicatorValue,
-        matchedIn: `Cross-Case Pivot: ${pivotHit.otherCaseCode}`,
-        confidence: pivotHit.strength,
+        matchedIn: `Cross-Case Pivot: ${crossCaseMatch.code}`,
+        confidence: 0.85,
       });
     }
   }

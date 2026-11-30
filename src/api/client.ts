@@ -1,6 +1,5 @@
 import type { LifecycleMonitorSnapshot, WatchlistRule } from '../forensics/footprintMonitor';
 import type { GraphRagQueryResult } from '../forensics/gnnGraphRag';
-import type { QuantumLoopScanResult } from '../forensics/quantumLoopScanner';
 import type { Stix21Bundle } from '../forensics/stixExporter';
 import type {
   BayesianFusionResult,
@@ -132,21 +131,6 @@ export async function deleteWatchlistRule(caseId: string, ruleId: string): Promi
   await requestJson(`/api/v1/cases/${encodeURIComponent(caseId)}/watchlist/${encodeURIComponent(ruleId)}`, {
     method: 'DELETE',
   });
-}
-
-export async function fetchQuantumLoopScan(caseId: string): Promise<QuantumLoopScanResult> {
-  const data = await requestJson<{ scan: QuantumLoopScanResult }>(
-    `/api/v1/cases/${encodeURIComponent(caseId)}/quantum-scan`
-  );
-  return data.scan;
-}
-
-export async function runGlobalQuantumScan(): Promise<{
-  scannedCases: number;
-  scannedUtc: string;
-  scans: QuantumLoopScanResult[];
-}> {
-  return requestJson('/api/v1/scan/global', { method: 'POST' });
 }
 
 export async function runGraphRagQuery(

@@ -12,6 +12,11 @@ datasets/
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.coverage
+*.egg-info/
 .playwright-cli/
 .DS_Store
 *.log

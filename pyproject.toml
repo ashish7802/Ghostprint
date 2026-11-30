@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghostprint"
+version = "3.0.0"
+description = "Passive OSINT & Multi-Modal Forensic Attribution Engine"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "httpx[socks]>=0.27.0",
+    "PySocks>=1.7.1",
+    "networkx>=3.3",
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+    "PyWavelets>=1.7.0",
+    "Pillow>=10.4.0",
+    "cryptography>=43.0.0",
+    "reportlab>=4.2.0",
+]
+
+[project.optional-dependencies]
+enterprise = [
+    "asyncpg>=0.30.0",
+    "neo4j>=5.25.0",
+    "nats-py>=2.9.0",
+    "pymisp>=2.5.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.7.0",
+    "mypy>=1.11.0",
+    "bandit>=1.7.10",
+]
+
+[project.scripts]
+ghostprint = "ghostprint.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["ghostprint*", "backend*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["node_modules", ".venv", "dist", "benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PLR"]
+ignore = ["PLR0913", "PLR2004", "PLR0912", "PLR0915"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+pythonpath = [".", "backend"]
+testpaths = ["tests", "backend/tests"]
+addopts = "-v"

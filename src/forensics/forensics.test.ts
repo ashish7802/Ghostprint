@@ -17,7 +17,6 @@ import { analyzeCircadianRhythm } from './circadian';
 import { analyzeOpsecPgpPivot, extractLogisticsTaxonomy } from './logisticsOpsec';
 import { executeGraphRagQuery, predictMultiHopLinks } from './gnnGraphRag';
 import { buildActorLifecycleTimeline, runPassiveMonitorSweep } from './footprintMonitor';
-import { enumerateForensicLoops, runQuantumLoopScan } from './quantumLoopScanner';
 import { buildStix21Bundle, sha256Hex } from './stixExporter';
 import type { ForensicCase } from './types';
 
@@ -337,7 +336,7 @@ test('In-memory EXIF header scanner detects EXIF APP1 markers vs stripped JPEGs'
   assert.equal(r2.exifPresent, false);
 });
 
-test('Quantum Loop Scanner enumerates closed cycles, enforces single-category cap, and extracts victim leads', () => {
+test('Passive actor lifecycle timeline & watchlist sweep work deterministically', () => {
   const baseCase: ForensicCase = {
     id: 'q-case-1',
     code: 'GP-Q-01',
@@ -481,35 +480,6 @@ test('Quantum Loop Scanner enumerates closed cycles, enforces single-category ca
     prnuSeedA: 9001,
     prnuSeedB: 9001,
   };
-
-  const loops = enumerateForensicLoops(baseCase.nodes, baseCase.edges);
-  assert.equal(loops.length, 1);
-  assert.equal(loops[0].hopCount, 4);
-  assert.equal(loops[0].interferenceMode, 'CONSTRUCTIVE');
-
-  const scan = runQuantumLoopScan(baseCase, [baseCase]);
-  assert.equal(scan.closedLoopsDetected, 1);
-  assert.ok(scan.hypotheses.length >= 2);
-  assert.ok(scan.victimRecoveryLeads.some((l) => l.category === 'ESCROW_WALLET'));
-  assert.ok(scan.groverAmplifiedPosteriorPct > 75);
-
-  // Verify single-category cap is respected even in quantum scanner
-  const singleCatCase: ForensicCase = {
-    ...baseCase,
-    signalScores: {
-      crypto: 0.99,
-      stylometry: 0.05,
-      prnu: 0.05,
-      pdqExif: 0.05,
-      gnn: 0.05,
-      circadian: 0.05,
-      logistics: 0.05,
-      opsec: 0.05,
-    },
-  };
-  const cappedScan = runQuantumLoopScan(singleCatCase, [singleCatCase]);
-  assert.equal(cappedScan.singleCategoryCapped, true);
-  assert.ok(cappedScan.groverAmplifiedPosteriorPct <= 48.0);
 
   // Verify passive actor lifecycle timeline & watchlist sweep
   const timeline = buildActorLifecycleTimeline(baseCase);

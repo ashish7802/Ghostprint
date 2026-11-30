@@ -1,20 +1,19 @@
 {
-  "name": "ghostprint-v2",
+  "name": "ghostprint-v3",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
-    "start": "tsx server.ts",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "start": "vite preview --host 127.0.0.1 --port 5173",
     "build": "vite build",
-    "preview": "vite preview",
-    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('server.js',{force:true});\"",
+    "preview": "vite preview --host 127.0.0.1 --port 5173",
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/forensics/forensics.test.ts server/server.test.ts",
+    "test": "tsx --test src/forensics/forensics.test.ts",
     "benchmark": "tsx benchmarks/run_benchmark.ts"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/cytoscape": "^3.21.9",
     "@vitejs/plugin-react": "^6.1.1",
