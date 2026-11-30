@@ -6,7 +6,6 @@ import asyncio
 import json
 import math
 import os
-from typing import List
 
 import nats
 import numpy as np
@@ -14,7 +13,7 @@ from neo4j import AsyncGraphDatabase
 from scipy.stats import vonmises
 
 
-def fit_circadian_utc_profile(hours_utc: List[float]) -> dict:
+def fit_circadian_utc_profile(hours_utc: list[float]) -> dict:
     angles = np.array([(h % 24.0) * (2.0 * math.pi / 24.0) for h in hours_utc], dtype=np.float64)
     kappa, loc, _scale = vonmises.fit(angles, fscale=1)
     peak_hour_utc = (loc % (2.0 * math.pi)) * (24.0 / (2.0 * math.pi))

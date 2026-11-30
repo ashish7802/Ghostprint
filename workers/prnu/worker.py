@@ -58,8 +58,9 @@ def extract_wavelet_prnu_residual(image_bytes: bytes) -> np.ndarray:
     denoised_details = []
     sigma_sq = 4.0
     for cH, cV, cD in details:
+
         def _wiener(band: np.ndarray) -> np.ndarray:
-            local_var = np.maximum(band ** 2 - sigma_sq, 0.0)
+            local_var = np.maximum(band**2 - sigma_sq, 0.0)
             return band * (local_var / (local_var + sigma_sq + 1e-6))
 
         denoised_details.append((_wiener(cH), _wiener(cV), _wiener(cD)))
@@ -96,7 +97,7 @@ def compute_pce(res_a: np.ndarray, res_b: np.ndarray) -> float:
     fb = np.fft.rfft2(b)
     cc = np.fft.irfft2(fa * np.conj(fb), s=(h, w))
 
-    norm = float(np.sqrt(np.sum(a ** 2) * np.sum(b ** 2))) + 1e-12
+    norm = float(np.sqrt(np.sum(a**2) * np.sum(b**2))) + 1e-12
     cc_norm = cc / norm
 
     # Evaluate aligned zero-shift peak (negative correlation cannot produce a positive PCE match)

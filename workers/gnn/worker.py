@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import nats
 import torch
@@ -64,8 +64,12 @@ async def score_case_subgraph(neo_driver, evidence_sha256: str) -> int:
             src_list.extend([alias_idx[r["alias_a"]], alias_idx[r["alias_b"]]])
             dst_list.extend([h, h])
 
-        data["alias", "links", "artifact"].edge_index = torch.tensor([src_list, dst_list], dtype=torch.long)
-        data["artifact", "rev_links", "alias"].edge_index = torch.tensor([dst_list, src_list], dtype=torch.long)
+        data["alias", "links", "artifact"].edge_index = torch.tensor(
+            [src_list, dst_list], dtype=torch.long
+        )
+        data["artifact", "rev_links", "alias"].edge_index = torch.tensor(
+            [dst_list, src_list], dtype=torch.long
+        )
 
         model = GhostPrintHeteroGNN(hidden_channels=16)
         model.eval()
@@ -73,11 +77,13 @@ async def score_case_subgraph(neo_driver, evidence_sha256: str) -> int:
             out = model(data.x_dict, data.edge_index_dict)
             alias_emb = torch.nn.functional.normalize(out["alias"], p=2, dim=-1)
 
-        utc_now = datetime.now(timezone.utc).isoformat()
+        utc_now = datetime.now(UTC).isoformat()
         for r in rows:
             i, j = alias_idx[r["alias_a"]], alias_idx[r["alias_b"]]
             emb_sim = float(torch.dot(alias_emb[i], alias_emb[j]).item())
-            combined = round(min(0.98, 0.5 * emb_sim + 0.5 * math.sqrt(float(r["s1"]) * float(r["s2"]))), 4)
+            combined = round(
+                min(0.98, 0.5 * emb_sim + 0.5 * math.sqrt(float(r["s1"]) * float(r["s2"]))), 4
+            )
             await session.run(
                 """
                 MERGE (a:Alias {id: $a})

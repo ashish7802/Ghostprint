@@ -40,7 +40,9 @@ async def fetch_graphsense_cluster(client: httpx.AsyncClient, currency: str, add
     if not base_url:
         return {}
     headers = {"Authorization": api_key} if api_key else {}
-    resp = await client.get(f"{base_url.rstrip('/')}/{currency}/addresses/{address}/entity", headers=headers)
+    resp = await client.get(
+        f"{base_url.rstrip('/')}/{currency}/addresses/{address}/entity", headers=headers
+    )
     return resp.json() if resp.status_code == 200 else {}
 
 
@@ -53,6 +55,7 @@ async def run_worker() -> None:
     )
 
     async with httpx.AsyncClient(timeout=10.0) as client:
+
         async def handle_msg(msg) -> None:
             event = json.loads(msg.data.decode("utf-8"))
             src = event.get("source_address")
@@ -61,8 +64,12 @@ async def run_worker() -> None:
                 await msg.ack()
                 return
 
-            src_entity = await fetch_graphsense_cluster(client, event.get("source_chain", "eth").lower(), src)
-            dst_entity = await fetch_graphsense_cluster(client, event.get("target_chain", "eth").lower(), dst)
+            src_entity = await fetch_graphsense_cluster(
+                client, event.get("source_chain", "eth").lower(), src
+            )
+            dst_entity = await fetch_graphsense_cluster(
+                client, event.get("target_chain", "eth").lower(), dst
+            )
             shared_tag = bool(
                 src_entity.get("entity") and src_entity.get("entity") == dst_entity.get("entity")
             )

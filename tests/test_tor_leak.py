@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import socket
+import threading
 
 import pytest
 
@@ -11,6 +12,7 @@ from ghostprint.network.tor_client import (
     TorConfig,
     TorHttpClient,
     TorKillSwitch,
+    rotate_circuit,
 )
 
 
@@ -72,3 +74,25 @@ def test_tor_config_rejects_non_loopback_socks_host() -> None:
     cfg = TorConfig(socks_host="198.51.100.10", tor_only=True)
     with pytest.raises(ClearnetLeakBlockedError, match="must be loopback"):
         _ = cfg.socks5h_url
+
+
+def test_rotate_circuit_over_loopback_control_port() -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        port = srv.getsockname()[1]
+
+        def _serve() -> None:
+            conn, _ = srv.accept()
+            with conn:
+                _ = conn.recv(1024)
+                conn.sendall(b"250 OK\r\n")
+                _ = conn.recv(1024)
+                conn.sendall(b"250 OK\r\n")
+
+        t = threading.Thread(target=_serve, daemon=True)
+        t.start()
+        ok, msg = rotate_circuit(TorConfig(control_port=port, tor_only=True))
+        t.join(timeout=2.0)
+        assert ok is True
+        assert "NEWNYM" in msg

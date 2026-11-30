@@ -7,7 +7,6 @@ import base64
 import json
 import os
 import subprocess
-from typing import Dict
 
 import asyncpg
 import nats
@@ -16,7 +15,7 @@ from neo4j import AsyncGraphDatabase
 PDQ_NEAR_DUP_THRESHOLD = 31
 
 
-def run_sandboxed_exiftool_ram(media_bytes: bytes) -> Dict[str, str]:
+def run_sandboxed_exiftool_ram(media_bytes: bytes) -> dict[str, str]:
     """Pipe image bytes directly to exiftool via stdin (zero temporary files on disk)."""
     proc = subprocess.run(
         ["exiftool", "-j", "-"],
@@ -75,7 +74,9 @@ async def run_worker() -> None:
 
         await pg.execute(
             """
-            INSERT INTO media_pdq_hashes (case_id, entity_id, evidence_sha256, pdq_hash_256, exif_stripped)
+            INSERT INTO media_pdq_hashes (
+                case_id, entity_id, evidence_sha256, pdq_hash_256, exif_stripped
+            )
             VALUES ($1, $2, $3, $4::bit(256), $5)
             """,
             event["case_id"],

@@ -50,7 +50,12 @@ def _decode_armor_bytes(armored_text: str) -> bytes:
         if not in_body:
             if stripped == "":
                 in_body = True
-            continue
+                continue
+            if ":" in stripped and not stripped.endswith("="):
+                # Armor header line (e.g., Version:, Comment:)
+                continue
+            # HTML-stripped armor without blank separator line
+            in_body = True
         if stripped.startswith("="):
             # CRC-24 checksum line
             break

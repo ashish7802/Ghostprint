@@ -6,6 +6,8 @@ from ghostprint.network.tor_client import (
     TorConfig,
     TorHttpClient,
     TorKillSwitch,
+    check_tor_socks5,
+    rotate_circuit,
 )
 
 __all__ = [
@@ -14,4 +16,6 @@ __all__ = [
     "TorConfig",
     "TorHttpClient",
     "TorKillSwitch",
+    "check_tor_socks5",
+    "rotate_circuit",
 ]

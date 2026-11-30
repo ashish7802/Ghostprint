@@ -27,7 +27,7 @@ async def push_stix_to_opencti(stix_bundle: dict[str, Any]) -> dict[str, Any]:
             },
         )
         resp.raise_for_status()
-        return resp.json()
+        return dict(resp.json())
 
 
 async def push_stix_to_misp(stix_bundle: dict[str, Any]) -> dict[str, Any]:
@@ -43,4 +43,4 @@ async def push_stix_to_misp(stix_bundle: dict[str, Any]) -> dict[str, Any]:
             json=stix_bundle,
         )
         resp.raise_for_status()
-        return resp.json()
+        return dict(resp.json())

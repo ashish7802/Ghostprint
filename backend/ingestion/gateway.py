@@ -12,21 +12,26 @@ import json
 import os
 import uuid
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from forensics.bayesian_fusion import compute_bayesian_fusion
 from pydantic import BaseModel, Field
 from safety_gate.ram_pdq_firewall import inspect_media_in_ram
 
+asyncpg: Any = None
+nats: Any = None
+AsyncGraphDatabase: Any = None
 try:
-    import asyncpg
-    import nats
-    from neo4j import AsyncGraphDatabase
+    import asyncpg as _asyncpg
+    import nats as _nats
+    from neo4j import AsyncGraphDatabase as _AsyncGraphDatabase
+
+    asyncpg = _asyncpg
+    nats = _nats
+    AsyncGraphDatabase = _AsyncGraphDatabase
 except ImportError:  # pragma: no cover
-    asyncpg = None  # type: ignore
-    nats = None  # type: ignore
-    AsyncGraphDatabase = None  # type: ignore
+    pass
 
 app = FastAPI(title="GhostPrint v2 Production API Gateway", version="2.0.0")
 
@@ -44,7 +49,7 @@ class BayesianRequest(BaseModel):
     scores: dict[str, float]
 
 
-async def _get_pg_pool():
+async def _get_pg_pool() -> Any:
     dsn = os.getenv("POSTGRES_DSN")
     if not dsn or asyncpg is None:
         raise HTTPException(status_code=503, detail="PostgreSQL DSN or asyncpg driver unavailable.")
@@ -54,7 +59,7 @@ async def _get_pg_pool():
         raise HTTPException(status_code=503, detail=f"PostgreSQL unreachable: {exc}") from exc
 
 
-async def _publish_nats(subject: str, payload: dict) -> None:
+async def _publish_nats(subject: str, payload: dict[str, Any]) -> None:
     nats_url = os.getenv("NATS_URL")
     if not nats_url or nats is None:
         raise HTTPException(status_code=503, detail="NATS JetStream client unavailable.")
@@ -68,7 +73,7 @@ async def _publish_nats(subject: str, payload: dict) -> None:
 
 
 @app.get("/api/v1/health")
-async def health():
+async def health() -> dict[str, Any]:
     conn = await _get_pg_pool()
     try:
         count = await conn.fetchval("SELECT COUNT(*) FROM audit_ledger")
@@ -78,7 +83,7 @@ async def health():
 
 
 @app.post("/api/v1/forensics/bayesian")
-async def score_bayesian(req: BayesianRequest):
+async def score_bayesian(req: BayesianRequest) -> dict[str, Any]:
     result = compute_bayesian_fusion(req.scores)
     return {
         "weighted_composite": result.weighted_composite,
@@ -91,7 +96,7 @@ async def score_bayesian(req: BayesianRequest):
 
 
 @app.post("/api/v1/ingest")
-async def ingest_artifact(req: IngestRequest):
+async def ingest_artifact(req: IngestRequest) -> dict[str, Any]:
     conn = await _get_pg_pool()
     try:
         utc_now = datetime.now(UTC).isoformat()

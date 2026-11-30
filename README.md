@@ -1,209 +1,193 @@
-<p align="center">
-  <img src="src/assets/images/ghostprint_v2_logo_1795814949112.jpg" alt="GhostPrint v2 Logo" width="160" />
-</p>
+# GhostPrint v3
 
-<h1 align="center">GhostPrint</h1>
+**Passive Darknet Criminal (Vendor & Buyer) Attribution Engine — Kali-Native, Tor-Isolated, Zero-Mock.**
 
-<p align="center">
-  <strong>Open-Source Multi-Signal Passive Forensic Intelligence Platform</strong><br />
-  Correlating darknet vendor migrations and cybercrime clusters across 8 independent passive signals with append-only chain-of-custody storage, RAM-only Meta PDQ filtering, and Ed25519-signed court dossiers.
-</p>
-
-<p align="center">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Runtime-Node_22_+_Python_3.12-0f172a?style=flat-square" alt="Runtime" /></a>
-  <a href="#live-rest-api-zero-mock-contract"><img src="https://img.shields.io/badge/Backend-Zero--Mock_REST_API-047857?style=flat-square" alt="Zero-Mock REST API" /></a>
-  <a href="#reproducible-phase-1-benchmark"><img src="https://img.shields.io/badge/Offline_Benchmark-Verified_JSON-1d4ed8?style=flat-square" alt="Verified Benchmark" /></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-Tests_+_Trivy_Scan-3730a3?style=flat-square" alt="CI" /></a>
-  <a href="#license"><img src="https://img.shields.io/badge/License-MIT_%2F_Apache_2.0-475569?style=flat-square" alt="License" /></a>
-</p>
-
-<p align="center">
-  <a href="#zero-mock-production-architecture">Architecture</a> ·
-  <a href="#live-rest-api-zero-mock-contract">Live REST API</a> ·
-  <a href="#eight-signal-bayesian-attribution-model">8-Signal Model</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#reproducible-phase-1-benchmark">Benchmarks</a> ·
-  <a href="#repository-structure">Repository Layout</a> ·
-  <a href="#legal-and-ethical-guardrails">Legal Guardrails</a>
-</p>
+GhostPrint v3 correlates multi-modal passive OSINT and forensic signals across darknet marketplaces, `.onion` hidden services, leak sites, and public blockchains using calibrated **Log-Likelihood Ratio (LLR) Bayesian Fusion** with a strict **single-category confidence cap** (`<= 48%` if only one signal category fires) and an **append-only SHA-256 Chain of Custody** ledger.
 
 ---
 
-## Executive Overview
+## Architecture Overview
 
-**GhostPrint v2** is a 100% passive, strictly legal threat-intelligence workbench built to investigate cross-marketplace vendor rebranding and ransomware affiliate migrations without active intrusion or black-box accusations.
-
-Every attribution claim is backed by:
-- **Zero browser-side mock fixtures**: All cases, graph queries, safety-gate ingestion, audit logs, and signed PDFs are served live by the backend database (`/api/v1/*`). If storage is unavailable, endpoints return `HTTP 503` instead of falling back to hardcoded JSON.
-- **Database-enforced append-only Chain of Custody**: Both the local SQLite engine (`server/db.ts`) and production PostgreSQL schema (`infra/postgres/init.sql`) enforce `BEFORE UPDATE` and `BEFORE DELETE` triggers that raise `IMMUTABILITY_VIOLATION` on any tampering attempt.
-- **RAM-Only Meta PDQ Safety Firewall**: Binary media payloads are inspected strictly in volatile memory (`Buffer` / `io.BytesIO`). Blocklist matches (`Hamming <= 31`) scrub volatile RAM to `0x00`, persist **0 bytes to disk**, and log only the hash and UTC rejection timestamp.
-- **Quantum-Inspired Multi-Loop & Cross-Case Pattern Scanner**: Exhaustively detects closed elementary cycles (`3..5` hops), evaluates all-pairs multi-hop path superpositions with constructive/destructive phase interference, correlates pivots across all cases in storage, and extracts traceable victim-protection & asset-recovery leads (`/api/v1/cases/:id/quantum-scan`, `/api/v1/scan/global`).
-- **Passive Footprint Monitor & Actor Lifecycle Timeline**: Manages persistent SQLite `watchlist_rules`, reconstructs chronological actor lifecycles across all 8 forensic signals and audit records, and seals passive sweeps into `audit_ledger` (`/api/v1/cases/:id/monitor`, `/api/v1/cases/:id/watchlist`, `/api/v1/cases/:id/monitor/sweep`).
-- **Server-Side Ed25519 Signed Dossiers**: Every exported court PDF embeds a canonical FIPS 180-4 SHA-256 manifest referencing append-only `audit_ledger` IDs and a verifiable Ed25519 cryptographic signature.
-
----
-
-## Zero-Mock Production Architecture
-
-```mermaid
-flowchart LR
-  UI["React 19 + Cytoscape.js<br/>src/api/client.ts"] --> API["Backend Gateway<br/>server.ts (Node/Express)<br/>or backend/ingestion/gateway.py (FastAPI)"]
-
-  API --> GATE["RAM-Only PDQ Safety Gate<br/>0B Disk Write on Hit"]
-  GATE -->|Blocked| LEDGER["Append-Only audit_ledger<br/>SQLite / PostgreSQL 16 + pgvector<br/>BEFORE UPDATE/DELETE Triggers"]
-  GATE -->|Clean + SHA-256| NATS["NATS JetStream<br/>artifact.text / media / crypto / opsec"]
-
-  NATS --> W1["workers/stylometry<br/>Burrows' Delta + pgvector"]
-  NATS --> W2["workers/prnu<br/>PyWavelets Wiener PCE"]
-  NATS --> W3["workers/pdq_exif<br/>pdqhash + stdin ExifTool"]
-  NATS --> W4["workers/crypto<br/>GraphSense + Bridge Window"]
-  NATS --> W5["workers/circadian<br/>Von Mises UTC Offset"]
-  NATS --> W6["workers/gnn<br/>PyTorch Geometric HeteroConv"]
-
-  W1 & W2 & W3 & W4 & W5 & W6 --> GRAPH["Identity Graph<br/>Neo4j CE + GDS / SQLite Graph"]
-  GRAPH --> EXPORT["Ed25519 PDF Signer &<br/>STIX 2.1 OpenCTI / MISP Exporter"]
+```
++-------------------------------------------------------------------------+
+|                       GhostPrint v3 CLI (Typer + Rich)                  |
+|  doctor | scan | track-actor | compare | crypto-trace | watch | export  |
++------------------------------------+------------------------------------+
+                                     |
+                                     v
++-------------------------------------------------------------------------+
+|                  Tor / I2P Egress Isolation & Kill-Switch               |
+|  TorHttpClient (socks5h://127.0.0.1:9050) + TorKillSwitch (0 DNS leaks) |
+|  ControlPort 9051 (SIGNAL NEWNYM) + Polite Backoff | I2P SAM (7656)     |
++------------------------------------+------------------------------------+
+                                     |
+                                     v
++-------------------------------------------------------------------------+
+|                 RAM-Only Meta PDQ Safety Gate (Zero Disk Write)         |
+|  BytesIO / bytearray -> 256-bit PDQ (Hamming <= 31 -> 0x00 scrub)       |
++------------------------------------+------------------------------------+
+                                     |
+          +--------------------------+--------------------------+
+          v                          v                          v
++-------------------+     +---------------------+     +-------------------+
+| 10 Forensic       |     | Local Mode (Default)|     | Enterprise Mode   |
+| Plugins           | --> | SQLite (Append-Only |     | PostgreSQL+pgvec  |
+| (BaseCollector /  |     | Triggers) + NetworkX|     | Neo4j + NATS      |
+|  BaseAnalyzer)    |     +----------+----------+     +---------+---------+
++-------------------+                |                          |
+                                     +------------+-------------+
+                                                  v
+                                  +-------------------------------+
+                                  | Explainable Bayesian LLR      |
+                                  | Fusion + Ed25519 PDF & STIX   |
+                                  +-------------------------------+
 ```
 
 ---
 
-## Live REST API (Zero-Mock Contract)
+## Installation (Kali Linux & Debian)
 
-| Endpoint | Method | Function | Enforcement |
-| :--- | :---: | :--- | :--- |
-| `/api/v1/health` | `GET` | Storage health, trigger status, Ed25519 public key fingerprint, connector status | Returns `503` if DB unreachable |
-| `/api/v1/cases` | `GET` | List all cases hydrated from database tables | Parameterized SQL, zero fixtures in UI |
-| `/api/v1/cases/:id` | `GET` | Single case + server-computed Bayesian fusion & GNN paths | Returns `404` if absent |
-| `/api/v1/cases/:id/scores` | `PATCH` | Persist verified 8-signal scores and recompute server posterior | Validates finite `[0, 1]` bounds |
-| `/api/v1/cases/:id/quantum-scan` | `GET` | Quantum-inspired multi-loop cycle scan, cross-case pivots & victim leads | Enforces `<= 48%` single-category cap |
-| `/api/v1/scan/global` | `POST` | Cross-case global loop & pattern sweep across all stored cases | Live DB correlation |
-| `/api/v1/cases/:id/monitor` | `GET` | Passive footprint clusters, watchlist rules & actor lifecycle timeline | Zero active target probing |
-| `/api/v1/cases/:id/watchlist` | `POST` | Register a passive watchlist rule (`ALIAS`, `WALLET`, `PGP_KEY`, etc.) | Stored in SQLite `watchlist_rules` |
-| `/api/v1/cases/:id/monitor/sweep` | `POST` | Execute passive watchlist sweep and seal summary into `audit_ledger` | Append-only SHA-256 audit seal |
-| `/api/v1/cases/:id/watchlist/:ruleId` | `DELETE` | Remove a passive watchlist rule | Returns `404` if absent |
-| `/api/v1/graph/:id/query` | `POST` | Natural-language GraphRAG query returning Cypher & matched entities | Parameterized entity lookup |
-| `/api/v1/ingest` | `POST` | RAM-only PDQ + EXIF/GPS firewall + SHA-256 seal + graph persistence | Scrubs RAM buffer, `0B` disk on blocklist hit |
-| `/api/v1/ingest/csv` | `POST` | Offline legal archive batch importer (RFC 4180 CSV parser) | Seals every row with SHA-256 |
-| `/api/v1/audit/verify` | `GET` | Recomputes FIPS 180-4 SHA-256 across every ledger row + checks SQL triggers | Confirms `BEFORE UPDATE/DELETE` triggers |
-| `/api/v1/export/pdf` | `POST` | Server-compiled PDF with canonical SHA-256 manifest + Ed25519 signature | Stored in `dossier_signatures` table |
-| `/api/v1/export/verify` | `POST` | Cryptographically verifies a dossier manifest against server Ed25519 key | Fails on single-byte tamper |
-| `/api/v1/export/stix` | `POST` | Compiles STIX 2.1 JSON bundle and optionally pushes live to OpenCTI / MISP | Returns `503` if external credentials unset |
-
----
-
-## Eight-Signal Bayesian Attribution Model
-
-The server enforces exact architectural weights summing to `100%` alongside a hard **48.0% single-category cap** so no single noisy signal can trigger a high-confidence accusation.
-
-| # | Forensic Signal | Weight | Category | Production Worker |
-| :-: | :--- | :-: | :--- | :--- |
-| 1 | **Crypto & Cross-Chain** | **22%** | Financial | `workers/crypto/worker.py` |
-| 2 | **Stylometry + Anti-LLM** | **18%** | Linguistic | `workers/stylometry/worker.py` |
-| 3 | **PRNU Camera Sensor DNA** | **16%** | Visual / Hardware | `workers/prnu/worker.py` |
-| 4 | **PDQ Visual + EXIF** | **12%** | Visual / Hardware | `workers/pdq_exif/worker.py` |
-| 5 | **GNN Multi-Hop Score** | **12%** | Structural | `workers/gnn/worker.py` |
-| 6 | **Circadian / Timezone** | **8%** | Temporal / Spatial | `workers/circadian/worker.py` |
-| 7 | **Logistics & Packaging** | **7%** | Temporal / Spatial | `src/forensics/logisticsOpsec.ts` |
-| 8 | **OPSEC & Clearnet Links** | **5%** | Cryptographic / OPSEC | `src/forensics/logisticsOpsec.ts` |
-
----
-
-## Quick Start
-
-### Option A · Local Full-Stack Workbench (Node.js 22 + Native Append-Only SQLite)
-
+### 1. Enable Tor Daemon
 ```bash
-cp .env.example .env
-npm install
-npm test          # Runs 19 TypeScript forensic + SQLite immutability + Quantum/Monitor + Ed25519 tests
-npm run benchmark # Generates benchmarks/phase1_metrics.json
-npm run dev       # Starts full-stack Express + Vite server on http://localhost:3000
+sudo apt update && sudo apt install -y tor
+sudo systemctl enable --now tor
 ```
 
-### Option B · Production Docker Microservices Stack (Neo4j + PostgreSQL/pgvector + NATS + Tor + 6 Python Workers)
+### 2. Install GhostPrint v3
 
+**Option A — `pipx` (Recommended for Kali/Linux):**
 ```bash
-cp .env.example .env
-# Set strong NEO4J_PASSWORD and POSTGRES_PASSWORD values in .env
-docker compose up -d --build
+git clone https://github.com/ashish7802/Ghostprint.git
+cd Ghostprint
+pipx install .
 ```
 
-Run Python gate verification tests locally:
-
+**Option B — Native `.deb` Package:**
 ```bash
-PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
+sudo apt install -y debhelper dh-python pybuild-plugin-pyproject python3-all python3-setuptools
+dpkg-buildpackage -us -uc -b
+sudo dpkg -i ../ghostprint_3.0.0-1_all.deb
+```
+
+**Option C — Enterprise Mode (PostgreSQL + Neo4j + NATS JetStream):**
+```bash
+docker compose up -d
 ```
 
 ---
 
-## Reproducible Phase 1 Benchmark
+## Investigator Playbooks & Command Reference
 
-All numbers below are generated directly by `npm run benchmark` (`benchmarks/run_benchmark.ts`) against the 500-pair legal validation dataset (`benchmarks/gwern_dnm_500_pairs.csv`) and persisted to [`benchmarks/phase1_metrics.json`](benchmarks/phase1_metrics.json):
+### Step 1: Verify Zero-Leak Tor Isolation & Custody Ledger
+```bash
+ghostprint doctor
+# Optional: test Tor ControlPort (9051) circuit rotation
+ghostprint doctor --rotate
+```
 
-| Metric | Measured Result | Verification Source |
-| :--- | :---: | :--- |
-| **Precision / Recall / F1** | **1.0000 / 0.9480 / 0.9733** (`TP=237, FP=0, TN=250, FN=13`) | `benchmarks/phase1_metrics.json` |
-| **ROC-AUC** | **0.9851** | `benchmarks/phase1_metrics.json` |
-| **False Positive Rate** | **0.0000** (`0.0000` at 95% confidence) | `benchmarks/phase1_metrics.json` |
-| **Mean Latency per Pair** | **2.27 ms** (`1133.92 ms` total across 500 pairs) | `benchmarks/phase1_metrics.json` |
-| **Single-Signal Cap Check** | **`<= 48.0%` enforced** | `server/server.test.ts` |
-| **RAM PDQ Blocklist Hit** | **`DROPPED_IN_RAM` · `0 bytes` written to disk** | `server/server.test.ts` |
-| **Automated Test Suites** | **19/19** Node/SQLite/Ed25519 + **10/10** Python Gate & PRNU Tests | `npm test` + `pytest` |
+### Step 2: Passively Scan a `.onion` Market/Vendor Page (or Offline Mirror)
+```bash
+# Live Tor-only passive scan (depth-limited, rate-limited)
+ghostprint scan http://example56charonionaddress.onion --tor-only --depth 1 --correlate --export-stix report.json --export-pdf dossier.pdf
 
----
+# Offline HTML mirror dump (air-gapped analysis)
+ghostprint scan vendor_alpha.onion --offline-file ./captures/listing.html --correlate
+```
 
-## Repository Structure
+### Step 3: Trace Vendor/Buyer Crypto Wallets Over Tor
+```bash
+# Live passive UTXO fetch via Tor SOCKS5 (CIO clustering excluding CoinJoin, change & peel-chain)
+ghostprint crypto-trace bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 --tor-only --hops 3
 
-```text
-ghostprint-v2/
-├── server.ts                         # Full-stack Express + Vite entry point (port 3000)
-├── docker-compose.yml                # Neo4j CE + PostgreSQL/pgvector + NATS + Tor + API + 6 workers
-├── .github/workflows/ci.yml          # CI: Node/SQLite tests, Python tests, benchmark, Trivy scan
-├── infra/
-│   ├── neo4j/init.cypher             # Uniqueness constraints (Alias, PGPKey, Wallet, DeviceSensor, EvidenceArtifact)
-│   ├── postgres/init.sql             # pgvector HNSW + append-only audit_ledger BEFORE UPDATE/DELETE trigger
-│   └── tor/                          # Hardened read-only non-root Tor SOCKS5 proxy container
-├── server/
-│   ├── db.ts                         # Native Node 22 SQLite store with BEFORE UPDATE/DELETE triggers
-│   ├── app.ts                        # Live /api/v1/* REST router (Zero-Mock HTTP 503/404 contract)
-│   ├── signer.ts                     # Server-side Ed25519 + SHA-256 PDF dossier compiler & verifier
-│   ├── openctiMisp.ts                # SSRF-guarded OpenCTI & MISP STIX 2.1 live push connectors
-│   ├── bootstrapArchive.ts           # Server-only initial offline archive loader
-│   └── server.test.ts                # Integration tests for DB triggers, RAM gate, Bayesian cap & Ed25519
-├── backend/
-│   ├── safety_gate/ram_pdq_firewall.py     # Python RAM-only Meta PDQ blocklist firewall
-│   ├── forensics/bayesian_fusion.py        # Python 8-signal Bayesian fusion with 48% single-signal cap
-│   ├── ingestion/gateway.py                # FastAPI gateway (HTTP 503 when DB/NATS unavailable)
-│   ├── ingestion/offline_archive_importer.py # Gwern / munhouiani offline CSV importer
-│   ├── dossier_exporter/pdf_signer.py      # Python ReportLab + Ed25519 PDF signer
-│   ├── dossier_exporter/opencti_misp.py    # Python OpenCTI & MISP connectors
-│   └── tests/test_gates.py                 # Python Gate 2 & Gate 4 unit tests
-├── workers/
-│   ├── stylometry/worker.py          # NATS artifact.text -> sentence-transformers + pgvector + Neo4j
-│   ├── prnu/worker.py                # NATS artifact.media -> PyWavelets Wiener PRNU PCE >= 60
-│   ├── pdq_exif/worker.py            # NATS artifact.media -> pdqhash + stdin-sandboxed ExifTool
-│   ├── crypto/worker.py              # NATS artifact.crypto -> GraphSense + EVM bridge timing
-│   ├── circadian/worker.py           # NATS artifact.text -> scipy.stats.vonmises UTC offset
-│   └── gnn/worker.py                 # NATS artifact.opsec -> PyTorch Geometric HeteroConv
-├── benchmarks/
-│   ├── sample_gwern_subset.csv       # Offline legal validation benchmark subset
-│   ├── run_benchmark.ts              # Reproducible benchmark runner
-│   └── phase1_metrics.json           # Generated verified benchmark metrics
-└── src/
-    ├── api/client.ts                 # Live /api/v1/* REST client (zero hardcoded seedCases in frontend)
-    ├── components/                   # Cytoscape Identity Graph, Quantum Loop Scanner, Lifecycle Monitor, 8-Signal Lab, Gate, Ledger, Exporter
-    └── forensics/                    # Pure TypeScript forensic math, Quantum Loop Scanner, Footprint Monitor & unit tests
+# Offline UTXO JSON trace
+ghostprint crypto-trace bc1q_start --offline-txs ./captures/txs.json --hops 3
+```
+
+### Step 4: Track Rebranded Criminals Across Markets & Compare Profiles
+```bash
+# Cross-case search across all stored markets/cases with per-signal LLR breakdown
+ghostprint track-actor ShadowVendor_EU --min-posterior 40
+
+# Direct head-to-head comparison between two Case IDs
+ghostprint compare CASE-A1B2C3D4 CASE-E5F60718
+```
+
+### Step 5: Monitor Leak Sites, Pastes & Telegram Exports
+```bash
+ghostprint watch http://leak56charonionaddress.onion --type ransomware --tor-only
+ghostprint watch ./captures/telegram_export.json --type telegram
+ghostprint watch ./captures/market_dump.html --type market
+```
+
+### Step 6: Verify Chain of Custody & Export Court-Ready Dossier
+```bash
+ghostprint verify-custody
+ghostprint export CASE-A1B2C3D4 --pdf dossier.pdf --stix stix_bundle.json
+```
+
+### Optional Local Dashboard API (`127.0.0.1` Only)
+```bash
+ghostprint serve --host 127.0.0.1 --port 8000
 ```
 
 ---
 
-## Legal and Ethical Guardrails
+## All 10 Forensic Signals
 
-1. **100% Passive Public Collection**: Strictly limited to public passive sources and legal offline historical archives (e.g., Gwern 2013–2015 DNM Archives, `munhouiani/Drug-Listings-Dataset`). Zero active exploitation, brute-forcing, or target interaction.
-2. **Zero-CSAM RAM-Only Media Firewall**: Every incoming media stream is verified in volatile memory against Meta PDQ blocklists before any downstream worker or storage layer touches it.
-3. **Human-in-the-Loop Mandatory Review**: Outputs probabilistic, SHA-256-referenced intelligence for authorized human investigators and lawful reporting. Zero automated enforcement or vigilante actions.
+| # | Signal / Plugin | Methodology | What It Catches | Known False-Positive Limits |
+|---|---|---|---|---|
+| 1 | **Onion OPSEC** (`onion_opsec`) | Shodan MurmurHash3 favicon, HTTP headers, `server-status`, `Date` clock skew | Misconfigured clearnet mirrors & shared hosting | Default nginx/Apache favicons & 1s HTTP `Date` quantization |
+| 2 | **PGP Forensics** (`pgp_forensics`) | RFC 4880 packet parser (v4 fingerprint, subkeys, algorithm prefs, sig times) | Vendor rebranding reusing primary/subkey | Stock GnuPG algorithm defaults (capped at `0.30` alone) |
+| 3 | **Crypto Tracer** (`crypto_tracer`) | UTXO CIO clustering, CoinJoin exclusion, change/peel detection, bridge latency | Shared wallet clusters & cross-chain swaps | Popular round bridge amounts; CoinJoin excluded |
+| 4 | **Anti-LLM Stylometry** (`stylometry`) | Burrows' Delta, char 3–5 n-grams, punctuation quirks, LLM burstiness guardrail | Authorship continuity across aliases | LLM-rewritten listings (auto-downgraded `0.25x`) |
+| 5 | **PRNU Sensor DNA** (`media_forensics`) | Wavelet `db4` Wiener residual + 2D FFT PCE (`>= 60.0`) on native crops | Same physical camera sensor across listings | Heavy downscaling or aggressive platform recompression |
+| 6 | **JPEG DQT & EXIF** (`media_forensics`) | RAM-only `0xFFDB` DQT table hashing + APP1 EXIF/XMP/editor tags | Shared camera firmware or editing pipeline | Platform-normalized libjpeg re-encoding (e.g. Q=75) |
+| 7 | **Circadian Rhythm** (`circadian`) | 24h UTC histogram, 6h sleep-window trough, circular concentration `R` | Operational timezone & waking-hour shifts | 24/7 automated bots (low `R` scales confidence down) |
+| 8 | **Market Profiler** (`market_profiler`) | HTML/text extractor for vendor/buyer handles, corridors, PGP, RAM-safe media | Multi-market vendor & buyer footprints | Masked buyer handles (`b***r`) are skipped |
+| 9 | **Handle Similarity** (`handle_similarity`) | Leetspeak + Cyrillic homoglyph normalization + Jaro-Winkler | Mutated aliases (`Sh4d0w` -> `Shadow`) | Generic role handles (`admin`, `support`) suppressed |
+| 10 | **Uptime Correlation** (`uptime_correlation`) | Binary downtime Jaccard + Matthews Phi (`>= 2` outages required) | Co-hosted `.onion` / clearnet mirrors | 100%-uptime services return `0.0` (insufficient variance) |
 
 ---
 
-## License
+## Honest Benchmark Results
 
-Dual-licensed under **MIT** and **Apache-2.0**.
+Evaluated via `python benchmarks/run_honest_benchmark.py --csv benchmarks/gwern_dnm_500_pairs.csv`:
+
+- **Total Pairs:** `500` (`250` positive, `250` negative)
+- **Precision:** `1.0000`
+- **Recall:** `0.8600` (`215` TP, `35` FN)
+- **F1 Score:** `0.9247`
+- **False Positive Rate (FPR):** `0.0000` (`0` FP)
+
+---
+
+## Plugin SDK Guide (<50 Lines)
+
+Create a new analyzer under `ghostprint/plugins/<your_plugin>/`:
+
+```python
+from typing import Any
+from ghostprint.plugins.base import BaseAnalyzer, SignalCategory, SignalResult
+
+class MyCustomAnalyzer(BaseAnalyzer):
+    name = "my_custom_analyzer"
+    category = SignalCategory.ONION_OPSEC
+
+    def analyze(self, subject_a: Any, subject_b: Any = None, **kwargs: Any) -> SignalResult:
+        score = 1.0 if subject_a == subject_b else 0.0
+        return SignalResult(
+            plugin_name=self.name,
+            category=self.category,
+            score=score,
+            explanation=f"Exact match={score == 1.0}",
+        )
+```
+
+---
+
+## Legal & Ethical Guardrails
+
+- **100% Passive OSINT:** GhostPrint v3 performs zero active exploitation, zero vulnerability scanning, and zero unauthorized access.
+- **Tor-Only Egress:** `TorKillSwitch` blocks clearnet DNS and raw sockets when `--tor-only` is active.
+- **RAM-Only Media Safety Gate:** All ingested images pass through `inspect_media_in_ram()` before any forensic extraction; blocklisted hashes are zeroed in RAM (`0x00`) with **0 bytes written to disk**.
+- **Human-in-the-Loop:** All outputs are mathematically auditable investigative leads, never automated accusations.

@@ -10,14 +10,15 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from typing import List
 
 import asyncpg
 import nats
 from neo4j import AsyncGraphDatabase
 from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = os.getenv("STYLOMETRY_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+MODEL_NAME = os.getenv(
+    "STYLOMETRY_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+)
 
 
 def extract_function_word_profile(text: str) -> dict:
@@ -44,7 +45,7 @@ async def run_worker() -> None:
             await msg.ack()
             return
 
-        embedding: List[float] = model.encode(text, normalize_embeddings=True).tolist()
+        embedding: list[float] = model.encode(text, normalize_embeddings=True).tolist()
         profile = extract_function_word_profile(text)
         vec_literal = "[" + ",".join(f"{x:.6f}" for x in embedding) + "]"
 
@@ -63,7 +64,9 @@ async def run_worker() -> None:
 
         await pg.execute(
             """
-            INSERT INTO stylometry_vectors (case_id, alias_id, evidence_sha256, burrows_z_json, embedding)
+            INSERT INTO stylometry_vectors (
+                case_id, alias_id, evidence_sha256, burrows_z_json, embedding
+            )
             VALUES ($1, $2, $3, $4::jsonb, $5::vector)
             """,
             event["case_id"],

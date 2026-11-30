@@ -11,7 +11,7 @@
     "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});\"",
     "lint": "tsc --noEmit",
     "test": "tsx --test src/forensics/forensics.test.ts",
-    "benchmark": "tsx benchmarks/run_benchmark.ts"
+    "benchmark": "python benchmarks/run_honest_benchmark.py"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -19,7 +19,6 @@
     "@vitejs/plugin-react": "^6.1.1",
     "cytoscape": "^3.35.0",
     "dotenv": "^17.2.3",
-    "express": "^4.21.2",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
@@ -30,7 +29,6 @@
     "vite": "^8.3.0"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

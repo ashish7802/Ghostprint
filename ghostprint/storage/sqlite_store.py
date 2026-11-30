@@ -101,6 +101,30 @@ class LocalForensicStore:
         )
         self.conn.commit()
 
+    def update_case_metadata(self, case_id: str, metadata: dict[str, Any]) -> None:
+        self.conn.execute(
+            "UPDATE cases SET metadata_json = ? WHERE case_id = ?",
+            (json.dumps(metadata, sort_keys=True), case_id),
+        )
+        self.conn.commit()
+
+    def get_case(self, case_id: str) -> dict[str, Any] | None:
+        row = self.conn.execute("SELECT * FROM cases WHERE case_id = ?", (case_id,)).fetchone()
+        if row is None:
+            return None
+        item = dict(row)
+        item["metadata"] = json.loads(str(item.pop("metadata_json", "{}")))
+        return item
+
+    def list_cases(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute("SELECT * FROM cases ORDER BY created_utc DESC").fetchall()
+        result: list[dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            item["metadata"] = json.loads(str(item.pop("metadata_json", "{}")))
+            result.append(item)
+        return result
+
     def add_node(
         self,
         case_id: str,
