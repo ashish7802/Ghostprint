@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict
+from typing import Any
 
 import httpx
 
 
-async def push_stix_to_opencti(stix_bundle: Dict[str, Any]) -> Dict[str, Any]:
+async def push_stix_to_opencti(stix_bundle: dict[str, Any]) -> dict[str, Any]:
     url = os.getenv("OPENCTI_URL", "").strip()
     token = os.getenv("OPENCTI_TOKEN", "").strip()
     if not url or not token:
@@ -19,7 +19,10 @@ async def push_stix_to_opencti(stix_bundle: Dict[str, Any]) -> Dict[str, Any]:
             f"{url.rstrip('/')}/graphql",
             headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
             json={
-                "query": "mutation ImportBundle($bundle: String!) { stixDomainObjectImportPush(file: $bundle) { id } }",
+                "query": (
+                    "mutation ImportBundle($bundle: String!) "
+                    "{ stixDomainObjectImportPush(file: $bundle) { id } }"
+                ),
                 "variables": {"bundle": stix_bundle},
             },
         )
@@ -27,7 +30,7 @@ async def push_stix_to_opencti(stix_bundle: Dict[str, Any]) -> Dict[str, Any]:
         return resp.json()
 
 
-async def push_stix_to_misp(stix_bundle: Dict[str, Any]) -> Dict[str, Any]:
+async def push_stix_to_misp(stix_bundle: dict[str, Any]) -> dict[str, Any]:
     url = os.getenv("MISP_URL", "").strip()
     api_key = os.getenv("MISP_API_KEY", "").strip()
     if not url or not api_key:

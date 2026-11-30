@@ -76,7 +76,5 @@ class TelegramChannelCollector(BaseCollector):
             )
         data = json.loads(raw_json)
         messages = data.get("messages", []) if isinstance(data, dict) else []
-        combined = "\n".join(
-            str(m.get("text", "")) for m in messages if isinstance(m, dict)
-        )
+        combined = "\n".join(str(m.get("text", "")) for m in messages if isinstance(m, dict))
         return [_make_artifact("telegram_public", target, combined)]

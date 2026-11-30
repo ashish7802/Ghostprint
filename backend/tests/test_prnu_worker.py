@@ -52,7 +52,9 @@ def _make_jpeg_bytes(
 
 def test_prnu_worker_contains_zero_resizing() -> None:
     source = inspect.getsource(prnu_worker)
-    assert ".resize(" not in source, "PRNU worker must never resize/resample pixels before wavelet denoising"
+    assert ".resize(" not in source, (
+        "PRNU worker must never resize/resample pixels before wavelet denoising"
+    )
 
 
 def test_prnu_native_center_crop_dimensions() -> None:
@@ -66,9 +68,15 @@ def test_prnu_native_center_crop_dimensions() -> None:
 
 
 def test_prnu_same_phone_vs_different_phone_jpeg_pce() -> None:
-    phone_a_photo1 = _make_jpeg_bytes(sensor_seed=4242, scene_seed=11, width=800, height=600, quality=85)
-    phone_a_photo2 = _make_jpeg_bytes(sensor_seed=4242, scene_seed=99, width=800, height=600, quality=85)
-    phone_b_photo = _make_jpeg_bytes(sensor_seed=7777, scene_seed=55, width=800, height=600, quality=85)
+    phone_a_photo1 = _make_jpeg_bytes(
+        sensor_seed=4242, scene_seed=11, width=800, height=600, quality=85
+    )
+    phone_a_photo2 = _make_jpeg_bytes(
+        sensor_seed=4242, scene_seed=99, width=800, height=600, quality=85
+    )
+    phone_b_photo = _make_jpeg_bytes(
+        sensor_seed=7777, scene_seed=55, width=800, height=600, quality=85
+    )
 
     res_a1 = prnu_worker.extract_wavelet_prnu_residual(phone_a_photo1)
     res_a2 = prnu_worker.extract_wavelet_prnu_residual(phone_a_photo2)

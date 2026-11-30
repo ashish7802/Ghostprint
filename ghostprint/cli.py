@@ -43,9 +43,9 @@ def scan(  # noqa: PLR0917
         Path | None,
         typer.Option("--offline-file", help="Offline HTML/text dump instead of live Tor fetch"),
     ] = None,
-    db_path: Annotated[
-        Path, typer.Option("--db", help="SQLite store path")
-    ] = Path("data/ghostprint_v3.db"),
+    db_path: Annotated[Path, typer.Option("--db", help="SQLite store path")] = Path(
+        "data/ghostprint_v3.db"
+    ),
 ) -> None:
     """Passively scan a target over Tor (or offline file), extract IOCs, and optionally export."""
     store = LocalForensicStore(db_path)
@@ -138,9 +138,9 @@ def scan(  # noqa: PLR0917
 
 @app.command("verify-custody")
 def verify_custody(
-    db_path: Annotated[
-        Path, typer.Option("--db", help="SQLite store path")
-    ] = Path("data/ghostprint_v3.db"),
+    db_path: Annotated[Path, typer.Option("--db", help="SQLite store path")] = Path(
+        "data/ghostprint_v3.db"
+    ),
 ) -> None:
     """Verify the SHA-256 hash chain in the append-only custody_ledger."""
     store = LocalForensicStore(db_path)

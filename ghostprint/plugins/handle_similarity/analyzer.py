@@ -7,42 +7,48 @@ from typing import Any
 
 from ghostprint.plugins.base import BaseAnalyzer, SignalCategory, SignalResult
 
-_LEET_MAP = str.maketrans({
-    "0": "o",
-    "1": "i",
-    "3": "e",
-    "4": "a",
-    "5": "s",
-    "7": "t",
-    "8": "b",
-    "@": "a",
-    "$": "s",
-})
+_LEET_MAP = str.maketrans(
+    {
+        "0": "o",
+        "1": "i",
+        "3": "e",
+        "4": "a",
+        "5": "s",
+        "7": "t",
+        "8": "b",
+        "@": "a",
+        "$": "s",
+    }
+)
 
-_HOMOGLYPH_MAP = str.maketrans({
-    "а": "a",  # Cyrillic
-    "е": "e",
-    "о": "o",
-    "р": "p",
-    "с": "c",
-    "х": "x",
-    "у": "y",
-    "і": "i",
-})
+_HOMOGLYPH_MAP = str.maketrans(
+    {
+        "а": "a",  # Cyrillic
+        "е": "e",
+        "о": "o",
+        "р": "p",
+        "с": "c",
+        "х": "x",
+        "у": "y",
+        "і": "i",
+    }
+)
 
-_GENERIC_HANDLES: frozenset[str] = frozenset({
-    "admin",
-    "support",
-    "vendor",
-    "shop",
-    "store",
-    "crypto",
-    "darknet",
-    "market",
-    "escrow",
-    "help",
-    "official",
-})
+_GENERIC_HANDLES: frozenset[str] = frozenset(
+    {
+        "admin",
+        "support",
+        "vendor",
+        "shop",
+        "store",
+        "crypto",
+        "darknet",
+        "market",
+        "escrow",
+        "help",
+        "official",
+    }
+)
 
 _SUFFIX_RE = re.compile(r"(?:_?(?:official|ops|shop|market|v\d+|\d{2,4}))+$")
 

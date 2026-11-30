@@ -85,10 +85,14 @@ def export_signed_pdf_dossier(
     pdf_bytes = buf.getvalue()
     pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
     sig_bytes = key.sign(pdf_sha256.encode("ascii"))
-    pub_pem = key.public_key().public_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PublicFormat.SubjectPublicKeyInfo,
-    ).decode("ascii")
+    pub_pem = (
+        key.public_key()
+        .public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        .decode("ascii")
+    )
 
     return SignedDossier(
         case_id=case_id,

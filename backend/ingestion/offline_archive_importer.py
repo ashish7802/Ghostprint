@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import asyncpg
@@ -32,10 +32,14 @@ async def import_csv_archive(csv_path: Path, case_id: str) -> int:
                 vendor = (row.get("vendor") or row.get("alias") or f"vendor_{idx}").strip()
                 market = (row.get("market") or "OfflineArchive").strip()
                 title = (row.get("title") or row.get("listing") or "").strip()
-                utc_now = datetime.now(timezone.utc).isoformat()
+                utc_now = datetime.now(UTC).isoformat()
                 source_channel = f"Offline Legal Archive ({csv_path.name})"
-                canonical = f"case={case_id};row={idx};vendor={vendor};market={market};title={title}"
-                sha256_hex = hashlib.sha256(f"{utc_now}|{source_channel}|{canonical}".encode("utf-8")).hexdigest()
+                canonical = (
+                    f"case={case_id};row={idx};vendor={vendor};market={market};title={title}"
+                )
+                sha256_hex = hashlib.sha256(
+                    f"{utc_now}|{source_channel}|{canonical}".encode()
+                ).hexdigest()
                 audit_id = f"AUD-OFF-{uuid.uuid4().hex[:8].upper()}"
 
                 await conn.execute(
@@ -43,7 +47,9 @@ async def import_csv_archive(csv_path: Path, case_id: str) -> int:
                     INSERT INTO audit_ledger (
                         id, case_id, utc_timestamp, source_channel, artifact_type, nats_topic,
                         summary, sha256_digest, disposition, bytes_written_disk, raw_canonical
-                    ) VALUES ($1, $2, $3, $4, 'text', 'artifact.text', $5, $6, 'PASSED_SEALED', $7, $8)
+                    ) VALUES (
+                        $1, $2, $3, $4, 'text', 'artifact.text', $5, $6, 'PASSED_SEALED', $7, $8
+                    )
                     """,
                     audit_id,
                     case_id,

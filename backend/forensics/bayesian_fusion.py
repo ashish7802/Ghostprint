@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, List
 
-SIGNAL_WEIGHTS: Dict[str, float] = {
+SIGNAL_WEIGHTS: dict[str, float] = {
     "crypto": 0.22,
     "stylometry": 0.18,
     "prnu": 0.16,
@@ -22,7 +21,7 @@ SIGNAL_WEIGHTS: Dict[str, float] = {
     "opsec": 0.05,
 }
 
-SIGNAL_CATEGORIES: Dict[str, str] = {
+SIGNAL_CATEGORIES: dict[str, str] = {
     "crypto": "financial",
     "stylometry": "linguistic",
     "prnu": "visual_hardware",
@@ -44,10 +43,10 @@ class BayesianFusionOutput:
     corroborating_signals: int
     corroborating_categories: int
     corroboration_status: str
-    contributions: List[Dict[str, float | str]]
+    contributions: list[dict[str, float | str]]
 
 
-def compute_bayesian_fusion(scores: Dict[str, float], prior: float = 0.08) -> BayesianFusionOutput:
+def compute_bayesian_fusion(scores: dict[str, float], prior: float = 0.08) -> BayesianFusionOutput:
     """Compute exact 8-signal Bayesian posterior with hard 48% single-signal cap."""
     prior_odds = prior / (1.0 - prior)
     log_odds = math.log(prior_odds)
@@ -55,7 +54,7 @@ def compute_bayesian_fusion(scores: Dict[str, float], prior: float = 0.08) -> Ba
     weighted_sum = 0.0
     corroborating_signals = 0
     corroborating_categories = set()
-    contributions: List[Dict[str, float | str]] = []
+    contributions: list[dict[str, float | str]] = []
 
     for key, weight in SIGNAL_WEIGHTS.items():
         score = max(0.0, min(1.0, float(scores.get(key, 0.0))))

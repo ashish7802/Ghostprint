@@ -165,9 +165,7 @@ class LocalForensicStore:
         payload: dict[str, Any],
     ) -> str:
         """Append a hash-chained record to the immutable custody_ledger."""
-        cur = self.conn.execute(
-            "SELECT record_hash FROM custody_ledger ORDER BY id DESC LIMIT 1"
-        )
+        cur = self.conn.execute("SELECT record_hash FROM custody_ledger ORDER BY id DESC LIMIT 1")
         row = cur.fetchone()
         prev_hash = str(row["record_hash"]) if row is not None else "0" * 64
         now = datetime.now(UTC).isoformat()

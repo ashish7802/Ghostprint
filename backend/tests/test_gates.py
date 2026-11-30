@@ -74,8 +74,9 @@ class TestGhostPrintPythonGates(unittest.TestCase):
     def test_ram_pdq_firewall_fails_closed_when_pdqhash_missing_in_production(self) -> None:
         buf = bytearray(b"synthetic-image-bytes-no-pdqhash")
         with tempfile.TemporaryDirectory() as tmpdir:
-            with patch.object(ram_pdq_firewall, "pdqhash", None), patch.dict(
-                os.environ, {"GHOSTPRINT_ENV": "production"}, clear=False
+            with (
+                patch.object(ram_pdq_firewall, "pdqhash", None),
+                patch.dict(os.environ, {"GHOSTPRINT_ENV": "production"}, clear=False),
             ):
                 with self.assertRaises(RuntimeError) as ctx:
                     inspect_media_in_ram(buf, ["00000000" * 8])
@@ -84,8 +85,9 @@ class TestGhostPrintPythonGates(unittest.TestCase):
 
     def test_ram_pdq_firewall_allows_sha256_fallback_only_in_unit_test_no_media(self) -> None:
         buf = bytearray(b"synthetic-image-bytes-unit-test")
-        with patch.object(ram_pdq_firewall, "pdqhash", None), patch.dict(
-            os.environ, {"GHOSTPRINT_ENV": "unit_test_no_media"}, clear=False
+        with (
+            patch.object(ram_pdq_firewall, "pdqhash", None),
+            patch.dict(os.environ, {"GHOSTPRINT_ENV": "unit_test_no_media"}, clear=False),
         ):
             with self.assertLogs(ram_pdq_firewall.logger, level=logging.WARNING) as logs:
                 verdict = inspect_media_in_ram(buf, ["00000000" * 8])

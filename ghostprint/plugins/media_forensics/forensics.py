@@ -85,9 +85,7 @@ def detect_exif_xmp_anomalies_in_ram(image_bytes: bytes) -> dict[str, Any]:
     is_jpeg = len(image_bytes) >= 2 and image_bytes[:2] == b"\xff\xd8"
     exif_present = b"Exif\x00\x00" in image_bytes[:65536]
     xmp_present = b"http://ns.adobe.com/xap/1.0/" in image_bytes[:65536]
-    editors = [
-        m.decode("ascii") for m in _SOFTWARE_MARKERS if m in image_bytes[:65536]
-    ]
+    editors = [m.decode("ascii") for m in _SOFTWARE_MARKERS if m in image_bytes[:65536]]
     return {
         "is_jpeg": is_jpeg,
         "exif_present": exif_present,

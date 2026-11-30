@@ -28,12 +28,7 @@ def _murmurhash3_x86_32(data: bytes, seed: int = 0) -> int:
     rounded_end = length & 0xFFFFFFFC
 
     for i in range(0, rounded_end, 4):
-        k1 = (
-            data[i]
-            | (data[i + 1] << 8)
-            | (data[i + 2] << 16)
-            | (data[i + 3] << 24)
-        )
+        k1 = data[i] | (data[i + 1] << 8) | (data[i + 2] << 16) | (data[i + 3] << 24)
         k1 = (k1 * c1) & 0xFFFFFFFF
         k1 = ((k1 << 15) | (k1 >> 17)) & 0xFFFFFFFF
         k1 = (k1 * c2) & 0xFFFFFFFF
@@ -178,31 +173,19 @@ class OnionOpsecAnalyzer(BaseAnalyzer):
         matched_signals: list[str] = []
         score = 0.0
 
-        if (
-            subject_a.tls_cert_sha256
-            and subject_a.tls_cert_sha256 == subject_b.tls_cert_sha256
-        ):
+        if subject_a.tls_cert_sha256 and subject_a.tls_cert_sha256 == subject_b.tls_cert_sha256:
             score += 0.45
             matched_signals.append("tls_cert_sha256_match")
 
-        if (
-            subject_a.ssh_host_key_fp
-            and subject_a.ssh_host_key_fp == subject_b.ssh_host_key_fp
-        ):
+        if subject_a.ssh_host_key_fp and subject_a.ssh_host_key_fp == subject_b.ssh_host_key_fp:
             score += 0.45
             matched_signals.append("ssh_host_key_match")
 
-        if (
-            subject_a.favicon_hash is not None
-            and subject_a.favicon_hash == subject_b.favicon_hash
-        ):
+        if subject_a.favicon_hash is not None and subject_a.favicon_hash == subject_b.favicon_hash:
             score += 0.25
             matched_signals.append(f"favicon_mmh3:{subject_a.favicon_hash}")
 
-        if (
-            subject_a.tls_jarm_or_ja4
-            and subject_a.tls_jarm_or_ja4 == subject_b.tls_jarm_or_ja4
-        ):
+        if subject_a.tls_jarm_or_ja4 and subject_a.tls_jarm_or_ja4 == subject_b.tls_jarm_or_ja4:
             score += 0.15
             matched_signals.append("jarm_ja4_match")
 

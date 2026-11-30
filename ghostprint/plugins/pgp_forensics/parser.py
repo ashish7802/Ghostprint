@@ -235,16 +235,8 @@ class PgpForensicsAnalyzer(BaseAnalyzer):
     category = SignalCategory.PGP_OPSEC
 
     def analyze(self, subject_a: Any, subject_b: Any = None, **kwargs: Any) -> SignalResult:
-        prof_a = (
-            parse_openpgp_ascii_armor(subject_a)
-            if isinstance(subject_a, str)
-            else subject_a
-        )
-        prof_b = (
-            parse_openpgp_ascii_armor(subject_b)
-            if isinstance(subject_b, str)
-            else subject_b
-        )
+        prof_a = parse_openpgp_ascii_armor(subject_a) if isinstance(subject_a, str) else subject_a
+        prof_b = parse_openpgp_ascii_armor(subject_b) if isinstance(subject_b, str) else subject_b
         if not isinstance(prof_a, PgpKeyProfile) or not isinstance(prof_b, PgpKeyProfile):
             raise TypeError("PgpForensicsAnalyzer requires PgpKeyProfile or armored strings")
 
@@ -252,10 +244,7 @@ class PgpForensicsAnalyzer(BaseAnalyzer):
         score = 0.0
         rebranded = False
 
-        if (
-            prof_a.primary_fingerprint
-            and prof_a.primary_fingerprint == prof_b.primary_fingerprint
-        ):
+        if prof_a.primary_fingerprint and prof_a.primary_fingerprint == prof_b.primary_fingerprint:
             score = 1.0
             reasons.append(f"exact_primary_fingerprint:{prof_a.primary_fingerprint}")
             if set(prof_a.user_ids) != set(prof_b.user_ids) and prof_a.user_ids and prof_b.user_ids:

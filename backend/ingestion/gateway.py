@@ -11,13 +11,12 @@ import hashlib
 import json
 import os
 import uuid
-from datetime import datetime, timezone
-from typing import Dict, Literal, Optional
+from datetime import UTC, datetime
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-
 from forensics.bayesian_fusion import compute_bayesian_fusion
+from pydantic import BaseModel, Field
 from safety_gate.ram_pdq_firewall import inspect_media_in_ram
 
 try:
@@ -38,11 +37,11 @@ class IngestRequest(BaseModel):
     artifact_type: Literal["text", "media", "crypto", "opsec"]
     entity_label: str = Field(..., min_length=1, max_length=160)
     payload_text: str = Field(..., min_length=1, max_length=8000)
-    media_base64: Optional[str] = None
+    media_base64: str | None = None
 
 
 class BayesianRequest(BaseModel):
-    scores: Dict[str, float]
+    scores: dict[str, float]
 
 
 async def _get_pg_pool():
@@ -95,10 +94,15 @@ async def score_bayesian(req: BayesianRequest):
 async def ingest_artifact(req: IngestRequest):
     conn = await _get_pg_pool()
     try:
-        utc_now = datetime.now(timezone.utc).isoformat()
+        utc_now = datetime.now(UTC).isoformat()
         nats_topic = f"artifact.{req.artifact_type}"
-        canonical = f"case={req.case_id};type={req.artifact_type};label={req.entity_label};payload={req.payload_text}"
-        sha256_digest = hashlib.sha256(f"{utc_now}|{req.source_channel}|{canonical}".encode("utf-8")).hexdigest()
+        canonical = (
+            f"case={req.case_id};type={req.artifact_type};"
+            f"label={req.entity_label};payload={req.payload_text}"
+        )
+        sha256_digest = hashlib.sha256(
+            f"{utc_now}|{req.source_channel}|{canonical}".encode()
+        ).hexdigest()
 
         disposition = "PASSED_SEALED"
         pdq_hash_256 = None
@@ -106,7 +110,11 @@ async def ingest_artifact(req: IngestRequest):
         reason = "Sealed with SHA-256 into append-only PostgreSQL audit_ledger."
 
         if req.artifact_type == "media":
-            raw_bytes = bytearray(base64.b64decode(req.media_base64) if req.media_base64 else canonical.encode("utf-8"))
+            raw_bytes = bytearray(
+                base64.b64decode(req.media_base64)
+                if req.media_base64
+                else canonical.encode("utf-8")
+            )
             rows = await conn.fetch("SELECT pdq_hash_256 FROM pdq_blocklist")
             blocklist = [r["pdq_hash_256"] for r in rows]
             verdict = inspect_media_in_ram(raw_bytes, blocklist)
