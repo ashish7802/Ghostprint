@@ -100,7 +100,7 @@ def detect_exif_xmp_anomalies_in_ram(image_bytes: bytes) -> dict[str, Any]:
 
 
 class PrnuSensorAnalyzer(BaseAnalyzer):
-    """PRNU Wavelet Wiener sensor attribution analyzer (wrapping workers/prnu)."""
+    """PRNU Wavelet db4 Wiener sensor attribution analyzer."""
 
     name = "prnu_sensor_analyzer"
     category = SignalCategory.PRNU

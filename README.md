@@ -1,6 +1,12 @@
-# GhostPrint v3
+<p align="center">
+  <img src="assets/ghostprint-logo.png" alt="GhostPrint v3 Logo" width="160" />
+</p>
 
-**Passive Darknet Criminal (Vendor & Buyer) Attribution Engine — Kali-Native, Tor-Isolated, Zero-Mock.**
+<h1 align="center">GhostPrint v3</h1>
+
+<p align="center">
+  <strong>Passive Darknet Criminal (Vendor & Buyer) Attribution Engine — Kali-Native, Tor-Isolated, Zero-Mock.</strong>
+</p>
 
 GhostPrint v3 correlates multi-modal passive OSINT and forensic signals across darknet marketplaces, `.onion` hidden services, leak sites, and public blockchains using calibrated **Log-Likelihood Ratio (LLR) Bayesian Fusion** with a strict **single-category confidence cap** (`<= 48%` if only one signal category fires) and an **append-only SHA-256 Chain of Custody** ledger.
 
